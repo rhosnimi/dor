@@ -32,12 +32,12 @@
       --shadow-md: 0 8px 24px rgba(15, 39, 68, 0.10);
 
       /* Cores do corpo SVG */
-      --body-silhouette: #e4eaf2;
-      --body-stroke: #8fa3bc;
-      --region-fill: rgba(15, 39, 68, 0.08);
-      --region-stroke: rgba(15, 39, 68, 0.28);
-      --region-hover-fill: rgba(212, 175, 55, 0.35);
-      --region-hover-stroke: #c9a227;
+      --body-silhouette: #eef2f6;
+      --body-stroke: #a5b4c7;
+      --region-fill: rgba(15, 39, 68, 0.045);
+      --region-stroke: rgba(15, 39, 68, 0.16);
+      --region-hover-fill: rgba(212, 175, 55, 0.28);
+      --region-hover-stroke: #d4af37;
 
       /* Cores de Dor / Alerta */
       --pain-mild: #f59e0b;
@@ -64,11 +64,11 @@
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
 
-      --body-silhouette: #183252;
-      --body-stroke: #3c608a;
-      --region-fill: rgba(212, 175, 55, 0.10);
-      --region-stroke: rgba(212, 175, 55, 0.32);
-      --region-hover-fill: rgba(212, 175, 55, 0.38);
+      --body-silhouette: #1c3554;
+      --body-stroke: #5c7fa3;
+      --region-fill: rgba(212, 175, 55, 0.06);
+      --region-stroke: rgba(212, 175, 55, 0.22);
+      --region-hover-fill: rgba(212, 175, 55, 0.30);
       --region-hover-stroke: #e7c967;
 
       --danger-bg: rgba(220, 38, 38, 0.14);
@@ -394,26 +394,60 @@
     }
 
     .silhouette-shape {
-      fill: var(--body-silhouette);
+      fill: url(#bodyGradLight);
       stroke: var(--body-stroke);
-      stroke-width: 2;
+      stroke-width: 1.5;
       stroke-linejoin: round;
+      filter: drop-shadow(0 10px 22px rgba(15, 39, 68, 0.09));
       transition: fill 0.25s ease, stroke 0.25s ease;
+    }
+
+    [data-theme="dark"] .silhouette-shape {
+      fill: url(#bodyGradDark);
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45));
     }
 
     .anatomical-detail {
       fill: none;
       stroke: var(--body-stroke);
-      stroke-width: 1.2;
+      stroke-width: 1.1;
       stroke-linecap: round;
-      opacity: 0.55;
+      opacity: 0.45;
       pointer-events: none;
     }
 
     .hotspot {
       fill: var(--region-fill);
       stroke: var(--region-stroke);
-      stroke-width: 1.3;
+      stroke-width: 1;
+      cursor: pointer;
+      transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease;
+    }
+
+    .hotspot:hover {
+      fill: var(--region-hover-fill);
+      stroke: var(--region-hover-stroke);
+      stroke-width: 1.8;
+    }
+
+    [data-theme="dark"] .silhouette-shape {
+      fill: url(#bodyGradDark);
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+    }
+
+    .anatomical-detail {
+      fill: none;
+      stroke: var(--body-stroke);
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      opacity: 0.62;
+      pointer-events: none;
+    }
+
+    .hotspot {
+      fill: var(--region-fill);
+      stroke: var(--region-stroke);
+      stroke-width: 1.2;
       cursor: pointer;
       transition: fill 0.18s ease, stroke 0.18s ease, filter 0.18s ease;
     }
@@ -826,6 +860,37 @@
       display: flex;
       flex-direction: column;
       gap: 0.1rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .btn-remove-item {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-remove-item:hover {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
     }
 
     .history-name {
@@ -978,33 +1043,91 @@
         <div class="svg-container">
           <!-- ==================== SVG VISTA FRONTAL ==================== -->
           <svg id="svgFront" class="body-svg" viewBox="0 0 360 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa anatômico vista frontal">
+            <defs>
+              <linearGradient id="bodyGradLight" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#dfe7f0" />
+                <stop offset="28%" stop-color="#f2f6fa" />
+                <stop offset="50%" stop-color="#fcfdff" />
+                <stop offset="72%" stop-color="#f2f6fa" />
+                <stop offset="100%" stop-color="#dfe7f0" />
+              </linearGradient>
+              <linearGradient id="bodyGradDark" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#152b47" />
+                <stop offset="30%" stop-color="#224169" />
+                <stop offset="50%" stop-color="#2b5282" />
+                <stop offset="70%" stop-color="#224169" />
+                <stop offset="100%" stop-color="#152b47" />
+              </linearGradient>
+              <radialGradient id="headHighlight" cx="50%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#0f2744" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#d4af37" stop-opacity="0.12" />
+                <stop offset="65%" stop-color="#8fa3bc" stop-opacity="0.06" />
+                <stop offset="100%" stop-color="#8fa3bc" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <!-- Aura suave de fundo -->
+            <ellipse cx="180" cy="380" rx="150" ry="355" fill="url(#auraGrad)" pointer-events="none" />
+
             <!-- Silhueta Base -->
             <g class="silhouette-group">
+              <!-- Orelhas sutis -->
+              <ellipse class="silhouette-shape" cx="137" cy="74" rx="5.5" ry="11" />
+              <ellipse class="silhouette-shape" cx="223" cy="74" rx="5.5" ry="11" />
               <!-- Cabeça e Pescoço -->
               <path class="silhouette-shape" d="M180,22 C205,22 222,42 222,70 C222,98 206,120 194,126 L195,148 L165,148 L166,126 C154,120 138,98 138,70 C138,42 155,22 180,22 Z" />
+              <ellipse cx="180" cy="68" rx="34" ry="42" fill="url(#headHighlight)" pointer-events="none" />
               <!-- Tronco e Braços -->
               <path class="silhouette-shape" d="
                 M165,148 C142,154 114,160 98,176 C84,190 78,214 72,248 L56,320 L40,382 C34,394 26,412 31,426 C35,436 46,435 50,425 L56,414 L60,424 C63,431 70,428 70,418 L66,396 L86,330 L108,262 L114,218
                 L117,298 L122,368 L112,418 C108,455 110,495 118,548 L124,625 L122,684 C112,702 96,716 98,728 C101,738 138,738 152,728 C160,722 162,700 162,684 L164,620 L172,535 L178,448 L182,448 L188,535 L196,620 L198,684 C198,700 200,722 208,728 C222,738 259,738 262,728 C264,716 248,702 238,684 L236,625 L242,548 C250,495 252,455 248,418 L238,368 L243,298 L246,218
                 L252,262 L274,330 L294,396 L290,418 C290,428 297,431 300,424 L304,414 L310,425 C314,435 325,436 329,426 C334,412 326,394 320,382 L304,320 L288,248 C282,214 276,190 262,176 C246,160 218,154 195,148 Z
               " />
-              <!-- Linhas anatômicas sutis -->
-              <path class="anatomical-detail" d="M132,188 Q180,204 228,188" />
-              <path class="anatomical-detail" d="M180,196 L180,350" />
-              <path class="anatomical-detail" d="M136,246 Q160,256 178,244" />
-              <path class="anatomical-detail" d="M224,246 Q200,256 182,244" />
-              <path class="anatomical-detail" d="M138,318 Q180,326 222,318" />
-              <circle class="anatomical-detail" cx="180" cy="346" r="2.5" />
+              <!-- Linhas anatômicas refinadas -->
+              <!-- Clavículas e esterno -->
+              <path class="anatomical-detail" d="M132,176 Q156,184 176,178" />
+              <path class="anatomical-detail" d="M228,176 Q204,184 184,178" />
+              <path class="anatomical-detail" d="M180,180 L180,342" />
+              <!-- Peitorais -->
+              <path class="anatomical-detail" d="M130,238 Q156,252 178,240" />
+              <path class="anatomical-detail" d="M230,238 Q204,252 182,240" />
+              <!-- Divisões abdominais sutis -->
+              <path class="anatomical-detail" d="M154,274 Q180,280 206,274" />
+              <path class="anatomical-detail" d="M152,302 Q180,308 208,302" />
+              <path class="anatomical-detail" d="M154,328 Q180,334 206,328" />
+              <path class="anatomical-detail" d="M130,368 Q156,396 180,404 Q204,396 230,368" />
+              <circle class="anatomical-detail" cx="180" cy="346" r="2.6" />
+              <!-- Joelhos (patela) -->
+              <ellipse class="anatomical-detail" cx="143" cy="548" rx="11" ry="12" />
+              <ellipse class="anatomical-detail" cx="217" cy="548" rx="11" ry="12" />
+              <!-- Linhas musculares das pernas -->
+              <path class="anatomical-detail" d="M142,432 Q132,478 138,522" />
+              <path class="anatomical-detail" d="M218,432 Q228,478 222,522" />
+              <!-- Traços faciais discretos -->
+              <path class="anatomical-detail" d="M162,70 Q168,67 174,70" />
+              <path class="anatomical-detail" d="M186,70 Q192,67 198,70" />
+              <path class="anatomical-detail" d="M180,74 L180,92 Q180,95 177,94" />
+              <path class="anatomical-detail" d="M172,106 Q180,109 188,106" />
             </g>
 
             <!-- REGIÕES CLICÁVEIS (FRENTE) -->
             <g class="hotspots-group">
               <!-- Cabeça / Crânio Frontal -->
               <path class="hotspot" data-region="cabeca_frontal" d="M144,58 C144,34 160,24 180,24 C200,24 216,34 216,58 Z" />
-              <!-- Olhos / Região ocular -->
-              <rect class="hotspot" data-region="olhos" x="148" y="60" width="64" height="19" rx="9" />
+              <!-- Orelhas (Direita e Esquerda do paciente) -->
+              <ellipse class="hotspot" data-region="orelha_dir" cx="137" cy="74" rx="7" ry="13" />
+              <ellipse class="hotspot" data-region="orelha_esq" cx="223" cy="74" rx="7" ry="13" />
+              <!-- Olhos separados (Direito e Esquerdo do paciente) -->
+              <ellipse class="hotspot" data-region="olho_dir" cx="166" cy="69" rx="12" ry="8" />
+              <ellipse class="hotspot" data-region="olho_esq" cx="194" cy="69" rx="12" ry="8" />
               <!-- Rosto / Seios da face / Mandíbula -->
               <path class="hotspot" data-region="rosto_mandibula" d="M145,82 L215,82 C213,104 198,123 180,124 C162,123 147,104 145,82 Z" />
+              <!-- Nariz / Fossas Nasais -->
+              <path class="hotspot" data-region="nariz" d="M174,74 L186,74 L190,93 Q180,98 170,93 Z" />
+              <!-- Boca / Lábios -->
+              <ellipse class="hotspot" data-region="boca" cx="180" cy="105" rx="15" ry="7.5" />
               <!-- Pescoço / Garganta Anterior -->
               <rect class="hotspot" data-region="pescoco_anterior" x="163" y="126" width="34" height="28" rx="6" />
 
@@ -1047,6 +1170,9 @@
               <path class="hotspot" data-region="quadril_dir" d="M114,352 L145,352 L152,408 L112,408 Z" />
               <path class="hotspot" data-region="quadril_esq" d="M215,352 L246,352 L248,408 L208,408 Z" />
 
+              <!-- Região Genital / Íntima (Anterior) -->
+              <path class="hotspot" data-region="genital" d="M153,384 L207,384 L199,424 C194,442 166,442 161,424 Z" />
+
               <!-- Coxas (Quadríceps) -->
               <path class="hotspot" data-region="coxa_ant_dir" d="M113,412 L173,412 L166,530 L120,530 Z" />
               <path class="hotspot" data-region="coxa_ant_esq" d="M187,412 L247,412 L240,530 L194,530 Z" />
@@ -1071,17 +1197,48 @@
 
           <!-- ==================== SVG VISTA TRASEIRA ==================== -->
           <svg id="svgBack" class="body-svg hidden" viewBox="0 0 360 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa anatômico vista traseira">
+            <defs>
+              <linearGradient id="bodyGradBackLight" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#dfe7f0" />
+                <stop offset="28%" stop-color="#f2f6fa" />
+                <stop offset="50%" stop-color="#fcfdff" />
+                <stop offset="72%" stop-color="#f2f6fa" />
+                <stop offset="100%" stop-color="#dfe7f0" />
+              </linearGradient>
+              <linearGradient id="bodyGradBackDark" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#152b47" />
+                <stop offset="30%" stop-color="#224169" />
+                <stop offset="50%" stop-color="#2b5282" />
+                <stop offset="70%" stop-color="#224169" />
+                <stop offset="100%" stop-color="#152b47" />
+              </linearGradient>
+              <radialGradient id="auraGradBack" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#d4af37" stop-opacity="0.12" />
+                <stop offset="65%" stop-color="#8fa3bc" stop-opacity="0.06" />
+                <stop offset="100%" stop-color="#8fa3bc" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <!-- Aura suave de fundo -->
+            <ellipse cx="180" cy="380" rx="150" ry="355" fill="url(#auraGradBack)" pointer-events="none" />
+
             <!-- Silhueta Base -->
             <g class="silhouette-group">
+              <ellipse class="silhouette-shape" cx="137" cy="74" rx="5.5" ry="11" />
+              <ellipse class="silhouette-shape" cx="223" cy="74" rx="5.5" ry="11" />
               <path class="silhouette-shape" d="M180,22 C205,22 222,42 222,70 C222,98 206,120 194,126 L195,148 L165,148 L166,126 C154,120 138,98 138,70 C138,42 155,22 180,22 Z" />
               <path class="silhouette-shape" d="
                 M165,148 C142,154 114,160 98,176 C84,190 78,214 72,248 L56,320 L40,382 C34,394 26,412 31,426 C35,436 46,435 50,425 L56,414 L60,424 C63,431 70,428 70,418 L66,396 L86,330 L108,262 L114,218
                 L117,298 L122,368 L112,418 C108,455 110,495 118,548 L124,625 L122,684 C112,702 96,716 98,728 C101,738 138,738 152,728 C160,722 162,700 162,684 L164,620 L172,535 L178,448 L182,448 L188,535 L196,620 L198,684 C198,700 200,722 208,728 C222,738 259,738 262,728 C264,716 248,702 238,684 L236,625 L242,548 C250,495 252,455 248,418 L238,368 L243,298 L246,218
                 L252,262 L274,330 L294,396 L290,418 C290,428 297,431 300,424 L304,414 L310,425 C314,435 325,436 329,426 C334,412 326,394 320,382 L304,320 L288,248 C282,214 276,190 262,176 C246,160 218,154 195,148 Z
               " />
-              <!-- Linha da coluna -->
+              <!-- Linha da coluna e escápulas -->
               <path class="anatomical-detail" d="M180,126 L180,395" />
+              <path class="anatomical-detail" d="M134,218 Q154,234 156,262" />
+              <path class="anatomical-detail" d="M226,218 Q206,234 204,262" />
               <path class="anatomical-detail" d="M126,385 Q154,422 180,398 Q206,422 234,385" />
+              <!-- Contorno das panturrilhas -->
+              <path class="anatomical-detail" d="M142,580 Q132,612 140,642" />
+              <path class="anatomical-detail" d="M218,580 Q228,612 220,642" />
             </g>
 
             <!-- REGIÕES CLICÁVEIS (COSTAS) -->
@@ -1111,6 +1268,8 @@
               <!-- Glúteos -->
               <path class="hotspot" data-region="gluteo_esq" d="M114,358 L160,358 L166,422 L114,418 Z" />
               <path class="hotspot" data-region="gluteo_dir" d="M200,358 L246,358 L246,418 L194,422 Z" />
+              <!-- Parte Íntima Traseira (Períneo / Região Perianal) -->
+              <path class="hotspot" data-region="genital_posterior" d="M167,396 L193,396 L189,432 C186,442 174,442 171,432 Z" />
 
               <!-- Tríceps -->
               <path class="hotspot" data-region="triceps_esq" d="M84,206 L112,212 L103,282 L73,276 Z" />
@@ -1230,25 +1389,130 @@
             "Alterações na fala, visão ou fraqueza em um lado do corpo"
           ]
         },
-        olhos: {
-          name: "Olhos / Região Ocular",
+        orelha_dir: {
+          name: "Orelha / Ouvido Direito",
+          view: "front",
+          causes: [
+            "Otite externa (ouvido de nadador) ou média",
+            "Acúmulo de cera (rolha de cerume)",
+            "Disfunção da articulação temporomandibular (DTM) irradiada",
+            "Mudanças de pressão (barotrauma) ou infecção respiratória"
+          ],
+          relief: [
+            "Aplicar compressa morna e seca na parte externa da orelha",
+            "Evitar o uso de hastes flexíveis (cotonetes) no canal auditivo",
+            "Manter o ouvido seco após banho ou piscina",
+            "Não pingar líquidos caseiros ou medicamentos sem orientação"
+          ],
+          alerts: [
+            "Secreção purulenta, sangue ou mau cheiro saindo do ouvido",
+            "Perda súbita de audição, zumbido intenso ou tontura forte",
+            "Febre alta ou inchaço avermelhado atrás da orelha"
+          ]
+        },
+        orelha_esq: {
+          name: "Orelha / Ouvido Esquerdo",
+          view: "front",
+          causes: [
+            "Otite externa ou média",
+            "Excesso de cera obstruindo o canal auditivo",
+            "Tensão ou disfunção da mandíbula (DTM) irradiada",
+            "Alterações de pressão ou alergias/sinusite"
+          ],
+          relief: [
+            "Compressa morna seca na região externa para alívio",
+            "Não introduzir objetos ou cotonetes dentro do ouvido",
+            "Proteger o ouvido da entrada de água durante o banho",
+            "Evitar automedicação com gotas otológicas"
+          ],
+          alerts: [
+            "Saída de pus ou sangue pelo ouvido",
+            "Febre persistente, vertigem intensa ou perda auditiva",
+            "Dor severa que não melhora com repouso"
+          ]
+        },
+        olho_dir: {
+          name: "Olho Direito",
           view: "front",
           causes: [
             "Fadiga ocular por uso prolongado de telas",
-            "Olho seco ou alergia ocular",
-            "Conjuntivite ou blefarite",
+            "Olho seco, corpo estranho ou alergia ocular",
+            "Conjuntivite, terçol ou blefarite",
             "Aumento da pressão intraocular (glaucoma)"
           ],
           relief: [
             "Aplicar a regra 20-20-20 (olhar para longe a cada 20 min)",
             "Fazer compressas suaves com água filtrada ou soro fisiológico",
             "Usar colírios lubrificantes recomendados por profissional",
-            "Evitar coçar os olhos e reduzir o brilho das telas"
+            "Evitar coçar o olho direito e reduzir o brilho das telas"
           ],
           alerts: [
             "Perda súbita de visão ou visão embaçada persistente",
             "Dor intensa acompanhada de halos ao redor das luzes",
             "Trauma ocular ou exposição a produtos químicos"
+          ]
+        },
+        olho_esq: {
+          name: "Olho Esquerdo",
+          view: "front",
+          causes: [
+            "Fadiga ocular por esforço visual ou telas",
+            "Olho seco, alergia ou presença de cisco",
+            "Conjuntivite, terçol ou inflamação palpebral",
+            "Aumento da pressão intraocular (glaucoma)"
+          ],
+          relief: [
+            "Fazer pausas visuais regulares longe das telas",
+            "Compressa limpa e suave com soro fisiológico",
+            "Usar lágrimas artificiais se houver ressecamento",
+            "Evitar esfregar ou coçar o olho esquerdo"
+          ],
+          alerts: [
+            "Diminuição súbita da visão ou dor forte com náuseas",
+            "Sensibilidade extrema à luz (fotofobia)",
+            "Pancada direta ou contato com substâncias químicas"
+          ]
+        },
+        nariz: {
+          name: "Nariz / Fossas Nasais",
+          view: "front",
+          causes: [
+            "Rinite alérgica, resfriado ou gripe",
+            "Sinusite aguda ou crônica",
+            "Ressecamento da mucosa nasal ou pequenos sangramentos (epistaxe)",
+            "Trauma nasal, desvio de septo ou irritação por ar seco/poluição"
+          ],
+          relief: [
+            "Lavagem nasal suave com soro fisiológico 0,9%",
+            "Manter boa hidratação e umidificar o ambiente",
+            "Evitar assoar o nariz com muita força ou introduzir objetos",
+            "Em caso de sangramento leve: sentar, inclinar a cabeça levemente para frente e comprimir a parte mole por 10 minutos"
+          ],
+          alerts: [
+            "Sangramento nasal intenso que não para após 15 a 20 minutos de compressão",
+            "Deformidade visível ou dor intensa após pancada",
+            "Dificuldade importante para respirar, febre alta ou secreção purulenta persistente"
+          ]
+        },
+        boca: {
+          name: "Boca / Lábios",
+          view: "front",
+          causes: [
+            "Aftas, herpes labial ou pequenas lesões/mordidas",
+            "Inflamação gengival (gengivite) ou dor de dente irradiada",
+            "Ressecamento severo ou rachaduras labiais",
+            "Sensibilidade alimentar ou deficiência nutricional"
+          ],
+          relief: [
+            "Manter hidratação labial e beber bastante água",
+            "Evitar alimentos muito ácidos, picantes, quentes ou salgados",
+            "Fazer higiene bucal suave com escova de cerdas macias",
+            "Bochecho suave com água morna e sal (eventual)"
+          ],
+          alerts: [
+            "Feridas na boca ou lábios que não cicatrizam em até 15 dias",
+            "Inchaço rápido dos lábios ou língua com falta de ar (alergia grave)",
+            "Febre, pus na gengiva ou dificuldade para engolir"
           ]
         },
         rosto_mandibula: {
@@ -1692,6 +1956,27 @@
             "Dor intensa mesmo deitado"
           ]
         },
+        genital: {
+          name: "Região Genital / Íntima",
+          view: "front",
+          causes: [
+            "Infecções urinárias (cistite/uretrite) ou infecções sexualmente transmissíveis (ISTs)",
+            "Irritação cutânea, alergia a produtos de higiene ou roupas muito apertadas",
+            "Trauma local, torção ou inflamação (como balanite, orquite, vulvovaginite)",
+            "Hérnia inguinal irradiada ou cálculo renal descendo pelo trato urinário"
+          ],
+          relief: [
+            "Manter higiene íntima suave apenas com água e sabonete neutro adequado",
+            "Usar roupas íntimas de algodão e evitar peças apertadas ou úmidas",
+            "Aumentar a ingestão de água se houver ardência urinária leve",
+            "Evitar automedicação com pomadas ou antibióticos sem avaliação médica"
+          ],
+          alerts: [
+            "Dor súbita e intensa nos testículos ou na pelve (risco de torção — emergência)",
+            "Febre, calafrios, secreção anormal, feridas ou sangue na urina",
+            "Inchaço acentuado, vermelhidão ou dificuldade para urinar"
+          ]
+        },
         coxa_ant_dir: {
           name: "Coxa (Anterior / Quadríceps) Direita",
           view: "front",
@@ -2091,6 +2376,27 @@
             "Dormência na região perineal",
             "Dificuldade para controlar urina ou intestino",
             "Dor aguda após trauma grave"
+          ]
+        },
+        genital_posterior: {
+          name: "Região Íntima Traseira (Períneo / Perianal)",
+          view: "back",
+          causes: [
+            "Hemorroidas (internas ou externas) ou fissura anal",
+            "Irritação cutânea, assadura ou infecção local (como abscesso ou fístula)",
+            "Tensão ou inflamação no assoalho pélvico",
+            "Constipação intestinal ou esforço excessivo ao evacuar"
+          ],
+          relief: [
+            "Banho de assento com água morna por 10 a 15 minutos",
+            "Aumentar a ingestão de água e alimentos ricos em fibras",
+            "Higiene suave apenas com água e sabonete neutro (evitar papel higiênico áspero)",
+            "Evitar permanecer muito tempo sentado no vaso sanitário"
+          ],
+          alerts: [
+            "Sangramento intenso ou persistente ao evacuar",
+            "Dor latejante acompanhada de inchaço quente, vermelhidão ou febre (risco de abscesso)",
+            "Perda de controle intestinal ou dormência na região"
           ]
         },
         gluteo_esq: {
@@ -2622,17 +2928,31 @@
                 <span class="history-name">${item.name}</span>
                 <span class="history-time">${item.view === "front" ? "Frontal" : "Traseira"} • ${item.time}</span>
               </div>
-              <span class="pill ${item.intensity}">${intensityLabel(item.intensity)}</span>
+              <div class="history-actions">
+                <span class="pill ${item.intensity}">${intensityLabel(item.intensity)}</span>
+                <button type="button" class="btn-remove-item" data-remove-id="${item.id}" title="Remover este item do histórico" aria-label="Remover ${item.name} do histórico">✕</button>
+              </div>
             </div>
           `
           )
           .join("");
 
         historyList.querySelectorAll(".history-item").forEach((el) => {
-          el.addEventListener("click", () => {
+          el.addEventListener("click", (e) => {
+            if (e.target.closest(".btn-remove-item")) return;
             const id = el.getAttribute("data-id");
             const intensity = el.getAttribute("data-intensity") || "moderate";
             selectRegion(id, intensity, false);
+          });
+        });
+
+        historyList.querySelectorAll(".btn-remove-item").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const removeId = btn.getAttribute("data-remove-id");
+            history = history.filter((item) => item.id !== removeId);
+            saveHistory();
+            renderHistory();
           });
         });
       }
