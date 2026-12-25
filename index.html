@@ -292,6 +292,91 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
+    .mode-toggle {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.82);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+    }
+
+    .physio-banner {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(56, 189, 248, 0.06));
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      border-left: 4px solid #0284c7;
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    [data-theme="dark"] .physio-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(2, 132, 199, 0.08));
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+    }
+
+    .physio-section h4 {
+      color: #0284c7 !important;
+    }
+
+    [data-theme="dark"] .physio-section h4 {
+      color: #38bdf8 !important;
+    }
+
+    .physio-tip-box {
+      background: var(--bg-surface-alt);
+      border: 1px solid rgba(2, 132, 199, 0.3);
+      border-left: 4px solid #0284c7;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-top: 1rem;
+    }
+
+    .physio-tip-box h4 {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0284c7;
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    [data-theme="dark"] .physio-tip-box h4 {
+      color: #38bdf8;
+    }
+
+    .physio-tip-box p {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
     .icon-btn {
       border: 1px solid rgba(212, 175, 55, 0.45);
       background: rgba(255, 255, 255, 0.08);
@@ -1012,6 +1097,15 @@
           </button>
           <button type="button" class="view-btn" id="btnBack" data-view="back">
             Vista Traseira
+          </button>
+        </div>
+
+        <div class="mode-toggle" role="group" aria-label="Alternar modo de visualização">
+          <button type="button" class="mode-btn active" id="btnModePatient" data-mode="patient" title="Informações simples para o paciente">
+            👤 Paciente
+          </button>
+          <button type="button" class="mode-btn" id="btnModePhysio" data-mode="physio" title="Visão técnica para Fisioterapeutas">
+            🧑‍⚕️ Fisioterapeuta
           </button>
         </div>
 
@@ -2784,11 +2878,137 @@
          ============================================================ */
       const STORAGE_THEME = "mapa_anatomico_theme";
       const STORAGE_HISTORY = "mapa_anatomico_history";
+      const STORAGE_MODE = "mapa_anatomico_mode";
 
       let currentView = "front";
+      let currentMode = "patient"; // patient | physio
       let selectedRegionId = null;
       let selectedIntensity = "moderate"; // mild | moderate | severe
       let history = [];
+
+      /* ============================================================
+         DADOS TÉCNICOS PARA FISIOTERAPEUTAS (Mapeamento Clínico)
+         ============================================================ */
+      const PHYSIO_NOTES = {
+        cabeca_frontal: {
+          structures: "Músculo occipitofrontal, temporais, articulação temporomandibular (ATM) e raízes C1–C3 (dor referida).",
+          tests: ["Palpação de pontos-gatilho (PGs) em esternocleidomastóideo e trapézio superior", "Avaliação de amplitude de movimento (ADM) cervical e flexão crânio-cervical"],
+          conduct: ["Liberação miofascial suboccipital e temporal", "Mobilização articular cervical superior (Mulligan SNAGs)", "Treino de controle motor cervical profundo"],
+          tip: "Mais de 70% das cefaleias tensionais têm componente miofascial cervical. Avalie sempre a postura anteriorizada da cabeça (forward head posture) e a oclusão mandibular."
+        },
+        ombro_dir: {
+          structures: "Manguito rotador (supraespinal, infraespinal, subescapular, redondo menor), bursa subacromial e articulação acromioclavicular.",
+          tests: ["Teste de Neer e Hawkins-Kennedy (impacto subacromial)", "Teste de Jobe (supraespinal) e Speed (bíceps)", "Avaliação de discinesia escapular"],
+          conduct: ["Estabilização escapulotorácica (serrátil anterior e trapézio inferior)", "Mobilização posterior da cápsula glenoumeral", "Fortalecimento progressivo de rotadores externos em plano escapular"],
+          tip: "Evite tratar apenas o tendão doloroso: corrija a cinemática escapular e a mobilidade da coluna torácica antes de progredir cargas acima de 90° de abdução."
+        },
+        ombro_esq: {
+          structures: "Manguito rotador, bursa subacromial, cápsula glenoumeral e complexo escapulotorácico (descartar dor referida visceral).",
+          tests: ["Neer, Hawkins-Kennedy, Jobe e teste de Apley", "Screening vascular/cardiopulmonar se houver fatores de risco"],
+          conduct: ["Controle neuromuscular escapular e manguito rotador", "Terapia manual em tecidos moles (peitoral menor e cápsula posterior)", "Progressão de carga isométrica → concêntrica → excêntrica"],
+          tip: "Sempre realize triagem para bandeiras vermelhas cardíacas em dor aguda no ombro esquerdo sem histórico mecânico claro."
+        },
+        torax: {
+          structures: "Articulações costocondrais, peitoral maior/menor, serrátil anterior e mobilidade torácica (T1–T12).",
+          tests: ["Palpação costocondral e expansibilidade torácica", "ADM de extensão e rotação torácica"],
+          conduct: ["Mobilização torácica e exercícios respiratórios diafragmáticos", "Alongamento/liberação de peitoral menor", "Orientação postural e ergonômica"],
+          tip: "Restrições na extensão torácica sobrecarregam diretamente a cervical e os ombros. Combine respiração costal inferior com mobilidade em extensão."
+        },
+        lombar: {
+          structures: "Complexo lombar (L1–L5), discos intervertebrais, articulações zigapofisárias, quadrado lombar, multífidos e nervo ciático.",
+          tests: ["Teste de Lasègue (SLR) e Slump Test (neurodinâmica)", "Avaliação de preferência direcional (Método McKenzie)", "Testes de força/reflexos/sensibilidade L4–S1"],
+          conduct: ["Exercícios de centralização se houver preferência direcional", "Ativação de estabilizadores profundos (transverso do abdômen e multífidos)", "Educação em dor e exposição gradual ao movimento"],
+          tip: "Evite o repouso absoluto e o medo do movimento (cinesiofobia). O foco clínico moderno na lombalgia é a capacidade funcional e o controle lombo-pélvico."
+        },
+        joelho_dir: {
+          structures: "Articulação tibiofemoral e patelofemoral, ligamentos cruzados/colaterais, meniscos e tendão patelar.",
+          tests: ["Gaveta anterior / Lachman (LCA)", "McMurray / Thessaly (meniscos)", "Teste de compressão patelar e avaliação de valgo dinâmico"],
+          conduct: ["Fortalecimento de glúteo médio e máximo para controle do valgo dinâmico", "Controle excêntrico de quadríceps (agachamento controlado / step-down)", "Mobilidade de tornozelo (dorsiflexão)"],
+          tip: "O joelho raramente é o único culpado: avalie sempre o quadril (força de abdutores/rotadores externos) e a dorsiflexão do tornozelo."
+        },
+        joelho_esq: {
+          structures: "Complexo patelofemoral, tibiofemoral, meniscos medial/lateral e trato iliotibial.",
+          tests: ["Lachman, McMurray, estresse em valgo/varo", "Teste de Clarke e análise cinemática de agachamento unipodal"],
+          conduct: ["Reequilíbrio de cadeia cinética fechada (quadril-joelho-tornozelo)", "Gestão de carga e progressão gradual de impacto", "Mobilização patelar se houver hipomobilidade"],
+          tip: "A dor anterior no joelho (síndrome femoropatelar) responde excelentemente à combinação de fortalecimento proximal (quadril) e distal (quadríceps)."
+        },
+        panturrilha_esq: {
+          structures: "Tríceps sural (gastrocnêmio medial/lateral e sóleo), fáscia crural e sistema venoso profundo.",
+          tests: ["Sinal de Homan (triagem clínica, baixa especificidade) e palpação muscular", "Teste de elevação de calcanhar (heel rise test) para resistência"],
+          conduct: ["Fortalecimento excêntrico progressivo (joelho estendido e fletido)", "Liberação miofascial e drenagem se edema pós-esforço", "Retorno gradual à corrida/saltos"],
+          tip: "Atenção redobrada para sinais de TVP (edema unilateral, calor, eritema e dor à palpação profunda) — na dúvida, encaminhe para avaliação médica antes de qualquer terapia manual."
+        },
+        panturrilha_dir: {
+          structures: "Gastrocnêmio, sóleo, plantar delgado e compartimento posterior da perna.",
+          tests: ["Avaliação de ADM de dorsiflexão (lunge test)", "Heel rise test comparativo bilateral"],
+          conduct: ["Trabalho específico para sóleo (joelho em flexão) e gastrocnêmio", "Gerenciamento de carga e controle de volume", "Alongamento dinâmico pré-atividade"],
+          tip: "O sóleo absorve até 8x o peso corporal na corrida. Nunca negligencie o fortalecimento do tríceps sural com o joelho flexionado."
+        },
+        sola_pe_esq: {
+          structures: "Fáscia plantar, abdutor do hálux, músculos intrínsecos do pé e inserção no tubérculo medial do calcâneo.",
+          tests: ["Teste de Windlass (dorsiflexão passiva do hálux)", "Avaliação de arco plantar e mobilidade do hálux"],
+          conduct: ["Fortalecimento de músculos intrínsecos (short foot exercise)", "Exercícios de carga progressiva na fáscia (protocolo de Rathleff)", "Mobilização de tornozelo e liberação suave"],
+          tip: "Na fascite plantar, alongamento isolado raramente resolve a longo prazo: a combinação de carga alta e lenta com elevação do calcanhar sobre toalha gera ótimos resultados."
+        },
+        sola_pe_dir: {
+          structures: "Aponeurose plantar, musculatura intrínseca plantar e coxim gorduroso do calcâneo.",
+          tests: ["Teste de Windlass e palpação da inserção medial do calcâneo", "Análise da pisada e da dorsiflexão de tornozelo"],
+          conduct: ["Protocolo de carga progressiva (Rathleff)", "Exercícios de controle do arco plantar (short foot)", "Adaptação de calçado e controle de volume em ortostatismo"],
+          tip: "Explique ao paciente que a dor matinal nos primeiros passos melhora com o movimento gradual e que a consistência nos exercícios de fortalecimento é a chave."
+        }
+      };
+
+      function getPhysioData(regionId, regionData) {
+        if (PHYSIO_NOTES[regionId]) return PHYSIO_NOTES[regionId];
+
+        const lower = regionData.name.toLowerCase();
+        if (lower.includes("joelho")) {
+          return {
+            structures: "Articulação tibiofemoral/patelofemoral, cápsula posterior, meniscos e tendões adjacentes.",
+            tests: ["Testes meniscais (McMurray/Thessaly) e ligamentares (Lachman/estresse)", "Análise funcional de agachamento e valgo dinâmico"],
+            conduct: ["Controle proximal de quadril (glúteo médio/máximo)", "Fortalecimento progressivo em cadeia cinética fechada", "Gestão de carga e mobilidade de tornozelo"],
+            tip: "Sempre avalie a cadeia cinética completa (quadril e tornozelo) para identificar compensações mecânicas que sobrecarregam o joelho."
+          };
+        }
+        if (lower.includes("coxa") || lower.includes("glúteo")) {
+          return {
+            structures: "Complexo muscular do quadril/coxa, fáscia lata e inervação periférica (ciático/femoral).",
+            tests: ["Testes de comprimento muscular (Thomas, Ober, Ely)", "Testes neurodinâmicos (SLR/Slump) se dor irradiada"],
+            conduct: ["Fortalecimento excêntrico específico e controle lombo-pélvico", "Liberação miofascial seletiva e mobilidade de quadril", "Progressão gradual de velocidade e carga"],
+            tip: "Lesões musculares recorrentes exigem atenção à força excêntrica em grandes amplitudes e ao controle do tronco."
+          };
+        }
+        if (lower.includes("cotovelo") || lower.includes("antebraço") || lower.includes("punho") || lower.includes("mão")) {
+          return {
+            structures: "Musculatura flexora/extensora do antebraço, nervos mediano/ulnar/radial e articulações radiocarpais.",
+            tests: ["Cozen/Mill (epicondilite lateral), Phalen/Tinel (túnel do carpo)", "Testes de força de preensão (dinamometria) comparativos"],
+            conduct: ["Exercícios isométricos e excêntricos de punho", "Mobilização neural se houver parestesia", "Ajuste ergonômico e modificação de tarefas repetitivas"],
+            tip: "Nas tendinopatias de membro superior, a isometria submáxima pode ser usada para analgesia imediata antes da progressão de carga."
+          };
+        }
+        if (lower.includes("cervical") || lower.includes("nuca") || lower.includes("trapézio") || lower.includes("escápula")) {
+          return {
+            structures: "Coluna cervical/torácica, musculatura suboccipital, trapézio, elevador da escápula e raízes nervosas.",
+            tests: ["Teste de Spurling e distração cervical", "Teste de flexão crânio-cervical (CCFT) para flexores profundos"],
+            conduct: ["Terapia manual cervical/torácica combinada com exercício ativo", "Fortalecimento de trapézio inferior, médio e serrátil anterior", "Educação postural e pausas ativas"],
+            tip: "A terapia manual gera janela analgésica, mas é o exercício de controle motor e fortalecimento escapular que sustenta o resultado."
+          };
+        }
+        if (lower.includes("tornozelo") || lower.includes("aquiles") || lower.includes("pé") || lower.includes("canela")) {
+          return {
+            structures: "Complexo tíbio-társico, ligamentos laterais/mediais, tendão calcâneo e musculatura intrínseca do pé.",
+            tests: ["Lunge test (dorsiflexão), gaveta anterior do tornozelo", "Regras de Ottawa para descartar fratura em trauma agudo"],
+            conduct: ["Treino proprioceptivo e controle neuromuscular unipodal", "Fortalecimento excêntrico de tríceps sural e fibulares", "Retorno progressivo ao impacto"],
+            tip: "A perda de dorsiflexão pós-entorse é o principal fator de risco para recidiva. Garanta mobilidade simétrica antes da alta."
+          };
+        }
+        return {
+          structures: `Estruturas musculoesqueléticas, fáscias, articulações e inervação periférica relacionadas à região de ${regionData.name}.`,
+          tests: ["Avaliação de ADM ativa/passiva comparativa", "Palpação anatômica direcionada e testes de provocação/alívio", "Rastreamento de bandeiras vermelhas (Red Flags)"],
+          conduct: ["Definição de conduta baseada na fase clínica (aguda, subaguda ou crônica)", "Terapia manual para analgesia + cinesioterapia ativa progressiva", "Educação do paciente sobre autogestão e ergonomia"],
+          tip: "Individualize sempre a dosagem de carga conforme a irritabilidade tecidual (leve, moderada ou intensa) e a resposta nas 24h seguintes."
+        };
+      }
 
       /* ============================================================
          ELEMENTOS DO DOM
@@ -2797,6 +3017,8 @@
       const svgBack = document.getElementById("svgBack");
       const btnFront = document.getElementById("btnFront");
       const btnBack = document.getElementById("btnBack");
+      const btnModePatient = document.getElementById("btnModePatient");
+      const btnModePhysio = document.getElementById("btnModePhysio");
       const mapViewTitle = document.getElementById("mapViewTitle");
       const sideLabels = document.getElementById("sideLabels");
       const themeToggle = document.getElementById("themeToggle");
@@ -2866,6 +3088,39 @@
 
       btnFront.addEventListener("click", () => switchView("front"));
       btnBack.addEventListener("click", () => switchView("back"));
+
+      /* ============================================================
+         ALTERNAR MODO PACIENTE / FISIOTERAPEUTA
+         ============================================================ */
+      function applyMode(mode) {
+        currentMode = mode;
+        if (mode === "physio") {
+          btnModePhysio.classList.add("active");
+          btnModePatient.classList.remove("active");
+        } else {
+          btnModePatient.classList.add("active");
+          btnModePhysio.classList.remove("active");
+        }
+        try {
+          localStorage.setItem(STORAGE_MODE, mode);
+        } catch (e) {}
+
+        if (selectedRegionId) {
+          renderDetails(selectedRegionId);
+        }
+      }
+
+      const savedMode = (() => {
+        try {
+          return localStorage.getItem(STORAGE_MODE) || "patient";
+        } catch (e) {
+          return "patient";
+        }
+      })();
+      applyMode(savedMode);
+
+      btnModePatient.addEventListener("click", () => applyMode("patient"));
+      btnModePhysio.addEventListener("click", () => applyMode("physio"));
 
       /* ============================================================
          HISTÓRICO (LOCALSTORAGE)
@@ -2985,14 +3240,23 @@
         if (!data) return;
 
         const viewName = data.view === "front" ? "Vista Frontal (Anterior)" : "Vista Traseira (Posterior)";
+        const isPhysio = currentMode === "physio";
+        const physio = isPhysio ? getPhysioData(regionId, data) : null;
 
         detailContainer.innerHTML = `
           <div class="region-header">
             <div>
               <h3 class="region-title">${data.name}</h3>
-              <span class="region-meta">${viewName}</span>
+              <span class="region-meta">${viewName} • ${isPhysio ? "Modo Fisioterapeuta" : "Modo Paciente"}</span>
             </div>
           </div>
+
+          ${isPhysio ? `
+          <div class="physio-banner">
+            <span style="font-size: 1.1rem;" aria-hidden="true">🧑‍⚕️</span>
+            <span><strong>Visão Clínica Avançada:</strong> Conteúdo técnico voltado ao raciocínio clínico e avaliação fisioterapêutica.</span>
+          </div>
+          ` : ""}
 
           <div class="intensity-box">
             <span class="intensity-label">Registrar intensidade da dor nesta região:</span>
@@ -3003,6 +3267,38 @@
             </div>
           </div>
 
+          ${isPhysio ? `
+          <div class="info-section physio-section">
+            <h4>Estruturas Anatômicas-Chave</h4>
+            <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5;">${physio.structures}</p>
+          </div>
+
+          <div class="info-section physio-section">
+            <h4>Avaliação e Testes Ortopédicos Sugeridos</h4>
+            <ul class="info-list">
+              ${physio.tests.map((t) => `<li>${t}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="info-section physio-section">
+            <h4>Conduta Terapêutica &amp; Cinesioterapia</h4>
+            <ul class="info-list">
+              ${physio.conduct.map((c) => `<li>${c}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="physio-tip-box">
+            <h4>💡 Dica de Ouro do Especialista</h4>
+            <p>${physio.tip}</p>
+          </div>
+
+          <div class="alert-box">
+            <h4>Bandeiras Vermelhas (Red Flags) — Encaminhamento</h4>
+            <ul>
+              ${data.alerts.map((a) => `<li>${a}</li>`).join("")}
+            </ul>
+          </div>
+          ` : `
           <div class="info-section">
             <h4>Possíveis Causas Comuns</h4>
             <ul class="info-list">
@@ -3023,9 +3319,12 @@
               ${data.alerts.map((a) => `<li>${a}</li>`).join("")}
             </ul>
           </div>
+          `}
 
           <p class="disclaimer">
-            <strong>Aviso médico:</strong> As informações apresentadas têm caráter estritamente informativo e educativo. Elas não substituem consulta, exame físico ou diagnóstico de um médico ou profissional de saúde habilitado.
+            <strong>Aviso:</strong> ${isPhysio
+              ? "Este módulo apoia o raciocínio clínico e não substitui a avaliação presencial, anamnese detalhada, exames complementares ou julgamento profissional do fisioterapeuta."
+              : "As informações apresentadas têm caráter estritamente informativo e educativo. Elas não substituem consulta, exame físico ou diagnóstico de um médico ou profissional de saúde habilitado."}
           </p>
         `;
 
