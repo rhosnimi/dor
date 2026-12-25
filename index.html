@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa Anatômico Interativo - Prof Ramez — Guia de Sintomas e Dores</title>
+  <style>
+    /* ============================================================
+       VARIÁVEIS DE TEMA E PALETA (Azul-Marinho & Dourado)
+       ============================================================ */
+    :root {
+      --navy-950: #081526;
+      --navy-900: #0f2744;
+      --navy-800: #16365e;
+      --navy-700: #1e497d;
+      --gold-600: #b08b1b;
+      --gold-500: #c9a227;
+      --gold-400: #d4af37;
+      --gold-300: #e7c967;
+      --gold-soft: rgba(201, 162, 39, 0.14);
+
+      /* Tema Claro (padrão) */
+      --bg-page: #f3f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-header: #0f2744;
+      --text-primary: #0f2744;
+      --text-secondary: #42546d;
+      --text-muted: #6c7c93;
+      --border-color: #d9e1ec;
+      --shadow-sm: 0 2px 8px rgba(15, 39, 68, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 39, 68, 0.10);
+
+      /* Cores do corpo SVG */
+      --body-silhouette: #e4eaf2;
+      --body-stroke: #8fa3bc;
+      --region-fill: rgba(15, 39, 68, 0.08);
+      --region-stroke: rgba(15, 39, 68, 0.28);
+      --region-hover-fill: rgba(212, 175, 55, 0.35);
+      --region-hover-stroke: #c9a227;
+
+      /* Cores de Dor / Alerta */
+      --pain-mild: #f59e0b;
+      --pain-moderate: #ea580c;
+      --pain-severe: #dc2626;
+      --pain-active: #e11d48;
+      --pain-glow: rgba(225, 29, 72, 0.45);
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+      --danger-border: #fecaca;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #07111e;
+      --bg-surface: #0f2138;
+      --bg-surface-alt: #132a46;
+      --bg-header: #09182b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8fa3bc;
+      --border-color: #1f3a5c;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+      --body-silhouette: #183252;
+      --body-stroke: #3c608a;
+      --region-fill: rgba(212, 175, 55, 0.10);
+      --region-stroke: rgba(212, 175, 55, 0.32);
+      --region-hover-fill: rgba(212, 175, 55, 0.38);
+      --region-hover-stroke: #e7c967;
+
+      --danger-bg: rgba(220, 38, 38, 0.14);
+      --danger-text: #fca5a5;
+      --danger-border: rgba(220, 38, 38, 0.35);
+    }
+
+    /* ============================================================
+       RESET E TIPOGRAFIA
+       ============================================================ */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* ============================================================
+       CABEÇALHO
+       ============================================================ */
+    header {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--bg-header) 60%, var(--navy-800) 100%);
+      color: #ffffff;
+      border-bottom: 3px solid var(--gold-500);
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+      color: var(--navy-950);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      box-shadow: 0 2px 12px rgba(212, 175, 55, 0.38);
+      border: 2px solid var(--gold-400);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-fallback-svg {
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--gold-300);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .search-wrap {
+      position: relative;
+      min-width: 220px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 0.5rem 0.85rem 0.5rem 2.15rem;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 0.86rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .search-wrap input::placeholder {
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .search-wrap input:focus {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: var(--gold-400);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      color: var(--gold-300);
+      pointer-events: none;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+      z-index: 60;
+    }
+
+    .search-results.open {
+      display: block;
+    }
+
+    .search-item {
+      padding: 0.55rem 0.85rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      border-bottom: 1px solid var(--border-color);
+      transition: background 0.15s;
+    }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-item:hover {
+      background: var(--gold-soft);
+    }
+
+    .search-badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: var(--navy-900);
+      color: var(--gold-300);
+      font-weight: 600;
+      margin-left: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.82);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .view-btn.active {
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+      color: var(--navy-950);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .icon-btn {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold-300);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(212, 175, 55, 0.2);
+      color: #ffffff;
+    }
+
+    /* ============================================================
+       LAYOUT PRINCIPAL
+       ============================================================ */
+    main {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem;
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(320px, 1.05fr) minmax(320px, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 0.9rem 1.2rem;
+      background: var(--bg-surface-alt);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--gold-500);
+    }
+
+    /* ============================================================
+       ÁREA DO MAPA SVG
+       ============================================================ */
+    .map-stage {
+      padding: 1rem 1rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .svg-container {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .body-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .body-svg.hidden {
+      display: none;
+    }
+
+    .silhouette-shape {
+      fill: var(--body-silhouette);
+      stroke: var(--body-stroke);
+      stroke-width: 2;
+      stroke-linejoin: round;
+      transition: fill 0.25s ease, stroke 0.25s ease;
+    }
+
+    .anatomical-detail {
+      fill: none;
+      stroke: var(--body-stroke);
+      stroke-width: 1.2;
+      stroke-linecap: round;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .hotspot {
+      fill: var(--region-fill);
+      stroke: var(--region-stroke);
+      stroke-width: 1.3;
+      cursor: pointer;
+      transition: fill 0.18s ease, stroke 0.18s ease, filter 0.18s ease;
+    }
+
+    .hotspot:hover {
+      fill: var(--region-hover-fill);
+      stroke: var(--region-hover-stroke);
+      stroke-width: 2.2;
+    }
+
+    @keyframes painPulse {
+      0% {
+        filter: drop-shadow(0 0 2px rgba(225, 29, 72, 0.55));
+        opacity: 0.92;
+      }
+      50% {
+        filter: drop-shadow(0 0 11px rgba(225, 29, 72, 0.95));
+        opacity: 1;
+      }
+      100% {
+        filter: drop-shadow(0 0 2px rgba(225, 29, 72, 0.55));
+        opacity: 0.92;
+      }
+    }
+
+    .hotspot.selected {
+      fill: rgba(225, 29, 72, 0.65);
+      stroke: #9f1239;
+      stroke-width: 2.4;
+      animation: painPulse 1.6s infinite ease-in-out;
+    }
+
+    .hotspot.selected.mild {
+      fill: rgba(245, 158, 11, 0.68);
+      stroke: #b45309;
+    }
+
+    .hotspot.selected.moderate {
+      fill: rgba(234, 88, 12, 0.72);
+      stroke: #9a3412;
+    }
+
+    .hotspot.selected.severe {
+      fill: rgba(220, 38, 38, 0.78);
+      stroke: #7f1d1d;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--navy-950);
+      color: #ffffff;
+      border: 1px solid var(--gold-500);
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+      opacity: 0;
+      transform: translate(-50%, -135%);
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+    }
+
+    .side-labels {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 1.25rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .legend {
+      width: 100%;
+      padding: 0.85rem 1.2rem;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-available {
+      background: var(--region-fill);
+      border: 1.5px solid var(--region-stroke);
+    }
+
+    .dot-hover {
+      background: var(--region-hover-fill);
+      border: 1.5px solid var(--gold-500);
+    }
+
+    .dot-pain {
+      background: var(--pain-active);
+      border: 1.5px solid #9f1239;
+      box-shadow: 0 0 6px var(--pain-glow);
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-clear:hover {
+      border-color: var(--gold-500);
+      color: var(--text-primary);
+      background: var(--gold-soft);
+    }
+
+    /* ============================================================
+       PAINEL LATERAL DE DETALHES
+       ============================================================ */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .detail-body {
+      padding: 1.25rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1.25rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 1rem;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 2px solid var(--gold-500);
+      color: var(--gold-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .empty-state h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      font-size: 0.88rem;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .region-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--gold-soft);
+    }
+
+    .region-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .region-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.35rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--navy-900);
+      color: var(--gold-300);
+    }
+
+    .intensity-box {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .intensity-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.55rem;
+      display: block;
+    }
+
+    .intensity-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .int-btn {
+      padding: 0.48rem 0.5rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .int-btn:hover {
+      border-color: var(--gold-500);
+    }
+
+    .int-btn.active.mild {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--pain-mild);
+      color: #b45309;
+    }
+    [data-theme="dark"] .int-btn.active.mild { color: #fcd34d; }
+
+    .int-btn.active.moderate {
+      background: rgba(234, 88, 12, 0.16);
+      border-color: var(--pain-moderate);
+      color: #c2410c;
+    }
+    [data-theme="dark"] .int-btn.active.moderate { color: #fdba74; }
+
+    .int-btn.active.severe {
+      background: rgba(220, 38, 38, 0.16);
+      border-color: var(--pain-severe);
+      color: #b91c1c;
+    }
+    [data-theme="dark"] .int-btn.active.severe { color: #fca5a5; }
+
+    .info-section {
+      margin-bottom: 1.1rem;
+    }
+
+    .info-section h4 {
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--gold-600);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    [data-theme="dark"] .info-section h4 {
+      color: var(--gold-400);
+    }
+
+    .info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .info-list li {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      padding-left: 1.15rem;
+      position: relative;
+    }
+
+    .info-list li::before {
+      content: "•";
+      color: var(--gold-500);
+      font-weight: 900;
+      position: absolute;
+      left: 0.25rem;
+    }
+
+    .alert-box {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-left: 4px solid var(--pain-severe);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-top: 1rem;
+    }
+
+    .alert-box h4 {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--danger-text);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .alert-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    .alert-box li {
+      font-size: 0.84rem;
+      color: var(--danger-text);
+      padding-left: 1.1rem;
+      position: relative;
+    }
+
+    .alert-box li::before {
+      content: "⚠";
+      position: absolute;
+      left: 0;
+      font-size: 0.72rem;
+    }
+
+    .disclaimer {
+      margin-top: 1.1rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ============================================================
+       HISTÓRICO RECENTE
+       ============================================================ */
+    .history-list {
+      padding: 0.75rem 1.2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .history-item:hover {
+      border-color: var(--gold-500);
+      background: var(--gold-soft);
+    }
+
+    .history-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .history-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .history-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill.mild {
+      background: rgba(245, 158, 11, 0.18);
+      color: #b45309;
+    }
+    [data-theme="dark"] .pill.mild { color: #fcd34d; }
+
+    .pill.moderate {
+      background: rgba(234, 88, 12, 0.18);
+      color: #c2410c;
+    }
+    [data-theme="dark"] .pill.moderate { color: #fdba74; }
+
+    .pill.severe {
+      background: rgba(220, 38, 38, 0.18);
+      color: #b91c1c;
+    }
+    [data-theme="dark"] .pill.severe { color: #fca5a5; }
+
+    .history-empty {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 0.75rem 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
+    }
+
+    /* ============================================================
+       RESPONSIVIDADE
+       ============================================================ */
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .controls-bar {
+        justify-content: space-between;
+      }
+      .search-wrap {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-label="Logo Prof Ramez">
+          <img
+            src="Logo Prof Ramez.jpeg"
+            alt="Logo Prof Ramez"
+            class="brand-logo"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <svg class="brand-fallback-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Emblema Prof Ramez">
+            <rect width="64" height="64" fill="#081526" />
+            <circle cx="32" cy="32" r="24" fill="none" stroke="#d4af37" stroke-width="2" />
+            <circle cx="32" cy="32" r="20" fill="none" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.7" />
+            <line x1="32" y1="6" x2="32" y2="58" stroke="#d4af37" stroke-width="1.2" />
+            <line x1="6" y1="32" x2="58" y2="32" stroke="#d4af37" stroke-width="1.2" />
+            <text x="32" y="38" text-anchor="middle" fill="#e7c967" font-family="Georgia, serif" font-size="18" font-weight="bold">PR</text>
+          </svg>
+        </div>
+        <div>
+          <h1>Mapa Anatômico Interativo - Prof Ramez</h1>
+          <p>Identifique a região com dor, possíveis causas e orientações gerais</p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Buscar parte do corpo (ex.: joelho, lombar)..."
+            autocomplete="off"
+          />
+          <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <div class="view-toggle" role="group" aria-label="Alternar vista anatômica">
+          <button type="button" class="view-btn active" id="btnFront" data-view="front">
+            Vista Frontal
+          </button>
+          <button type="button" class="view-btn" id="btnBack" data-view="back">
+            Vista Traseira
+          </button>
+        </div>
+
+        <button type="button" class="icon-btn" id="themeToggle" title="Alternar tema claro ou escuro">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Escuro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main>
+    <!-- COLUNA ESQUERDA: MAPA INTERATIVO -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title" id="mapViewTitle">Vista Frontal (Anterior)</h2>
+        <span style="font-size: 0.78rem; color: var(--text-muted);" id="regionCountLabel">
+          Clique em qualquer região do corpo
+        </span>
+      </div>
+
+      <div class="map-stage">
+        <div class="side-labels" id="sideLabels">
+          <span>Direita (paciente)</span>
+          <span>Esquerda (paciente)</span>
+        </div>
+
+        <div class="svg-container">
+          <!-- ==================== SVG VISTA FRONTAL ==================== -->
+          <svg id="svgFront" class="body-svg" viewBox="0 0 360 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa anatômico vista frontal">
+            <!-- Silhueta Base -->
+            <g class="silhouette-group">
+              <!-- Cabeça e Pescoço -->
+              <path class="silhouette-shape" d="M180,22 C205,22 222,42 222,70 C222,98 206,120 194,126 L195,148 L165,148 L166,126 C154,120 138,98 138,70 C138,42 155,22 180,22 Z" />
+              <!-- Tronco e Braços -->
+              <path class="silhouette-shape" d="
+                M165,148 C142,154 114,160 98,176 C84,190 78,214 72,248 L56,320 L40,382 C34,394 26,412 31,426 C35,436 46,435 50,425 L56,414 L60,424 C63,431 70,428 70,418 L66,396 L86,330 L108,262 L114,218
+                L117,298 L122,368 L112,418 C108,455 110,495 118,548 L124,625 L122,684 C112,702 96,716 98,728 C101,738 138,738 152,728 C160,722 162,700 162,684 L164,620 L172,535 L178,448 L182,448 L188,535 L196,620 L198,684 C198,700 200,722 208,728 C222,738 259,738 262,728 C264,716 248,702 238,684 L236,625 L242,548 C250,495 252,455 248,418 L238,368 L243,298 L246,218
+                L252,262 L274,330 L294,396 L290,418 C290,428 297,431 300,424 L304,414 L310,425 C314,435 325,436 329,426 C334,412 326,394 320,382 L304,320 L288,248 C282,214 276,190 262,176 C246,160 218,154 195,148 Z
+              " />
+              <!-- Linhas anatômicas sutis -->
+              <path class="anatomical-detail" d="M132,188 Q180,204 228,188" />
+              <path class="anatomical-detail" d="M180,196 L180,350" />
+              <path class="anatomical-detail" d="M136,246 Q160,256 178,244" />
+              <path class="anatomical-detail" d="M224,246 Q200,256 182,244" />
+              <path class="anatomical-detail" d="M138,318 Q180,326 222,318" />
+              <circle class="anatomical-detail" cx="180" cy="346" r="2.5" />
+            </g>
+
+            <!-- REGIÕES CLICÁVEIS (FRENTE) -->
+            <g class="hotspots-group">
+              <!-- Cabeça / Crânio Frontal -->
+              <path class="hotspot" data-region="cabeca_frontal" d="M144,58 C144,34 160,24 180,24 C200,24 216,34 216,58 Z" />
+              <!-- Olhos / Região ocular -->
+              <rect class="hotspot" data-region="olhos" x="148" y="60" width="64" height="19" rx="9" />
+              <!-- Rosto / Seios da face / Mandíbula -->
+              <path class="hotspot" data-region="rosto_mandibula" d="M145,82 L215,82 C213,104 198,123 180,124 C162,123 147,104 145,82 Z" />
+              <!-- Pescoço / Garganta Anterior -->
+              <rect class="hotspot" data-region="pescoco_anterior" x="163" y="126" width="34" height="28" rx="6" />
+
+              <!-- Ombros (Direito e Esquerdo do paciente) -->
+              <ellipse class="hotspot" data-region="ombro_dir" cx="107" cy="184" rx="22" ry="20" />
+              <ellipse class="hotspot" data-region="ombro_esq" cx="253" cy="184" rx="22" ry="20" />
+
+              <!-- Tórax / Peito -->
+              <path class="hotspot" data-region="torax" d="M128,164 L232,164 L237,256 L123,256 Z" />
+
+              <!-- Abdômen Superior (Epigástrio / Estômago) -->
+              <rect class="hotspot" data-region="abdomen_superior" x="150" y="259" width="60" height="52" rx="8" />
+              <!-- Abdômen Lateral Direito e Esquerdo -->
+              <rect class="hotspot" data-region="abdomen_lat_dir" x="121" y="262" width="26" height="82" rx="8" />
+              <rect class="hotspot" data-region="abdomen_lat_esq" x="213" y="262" width="26" height="82" rx="8" />
+              <!-- Abdômen Inferior / Pelve -->
+              <path class="hotspot" data-region="abdomen_inferior" d="M138,314 L222,314 L212,380 L148,380 Z" />
+
+              <!-- Braços / Bíceps -->
+              <path class="hotspot" data-region="biceps_dir" d="M84,206 L112,212 L103,282 L73,276 Z" />
+              <path class="hotspot" data-region="biceps_esq" d="M276,206 L248,212 L257,282 L287,276 Z" />
+
+              <!-- Cotovelos -->
+              <ellipse class="hotspot" data-region="cotovelo_dir" cx="84" cy="296" rx="16" ry="15" />
+              <ellipse class="hotspot" data-region="cotovelo_esq" cx="276" cy="296" rx="16" ry="15" />
+
+              <!-- Antebraços -->
+              <path class="hotspot" data-region="antebraco_dir" d="M67,313 L95,319 L76,374 L51,367 Z" />
+              <path class="hotspot" data-region="antebraco_esq" d="M293,313 L265,319 L284,374 L309,367 Z" />
+
+              <!-- Punhos -->
+              <ellipse class="hotspot" data-region="punho_dir" cx="59" cy="382" rx="13" ry="9" />
+              <ellipse class="hotspot" data-region="punho_esq" cx="301" cy="382" rx="13" ry="9" />
+
+              <!-- Mãos / Dedos -->
+              <path class="hotspot" data-region="mao_dir" d="M40,393 L68,395 L70,428 L34,432 Z" />
+              <path class="hotspot" data-region="mao_esq" d="M320,393 L292,395 L290,428 L326,432 Z" />
+
+              <!-- Quadril / Virilha -->
+              <path class="hotspot" data-region="quadril_dir" d="M114,352 L145,352 L152,408 L112,408 Z" />
+              <path class="hotspot" data-region="quadril_esq" d="M215,352 L246,352 L248,408 L208,408 Z" />
+
+              <!-- Coxas (Quadríceps) -->
+              <path class="hotspot" data-region="coxa_ant_dir" d="M113,412 L173,412 L166,530 L120,530 Z" />
+              <path class="hotspot" data-region="coxa_ant_esq" d="M187,412 L247,412 L240,530 L194,530 Z" />
+
+              <!-- Joelhos -->
+              <ellipse class="hotspot" data-region="joelho_dir" cx="143" cy="548" rx="22" ry="18" />
+              <ellipse class="hotspot" data-region="joelho_esq" cx="217" cy="548" rx="22" ry="18" />
+
+              <!-- Canelas (Tíbia) -->
+              <path class="hotspot" data-region="canela_dir" d="M124,568 L163,568 L158,668 L126,668 Z" />
+              <path class="hotspot" data-region="canela_esq" d="M197,568 L236,568 L234,668 L202,668 Z" />
+
+              <!-- Tornozelos -->
+              <ellipse class="hotspot" data-region="tornozelo_dir" cx="141" cy="682" rx="18" ry="11" />
+              <ellipse class="hotspot" data-region="tornozelo_esq" cx="219" cy="682" rx="18" ry="11" />
+
+              <!-- Pés / Dedos -->
+              <path class="hotspot" data-region="pe_dir" d="M120,695 L161,695 L157,732 L98,732 Z" />
+              <path class="hotspot" data-region="pe_esq" d="M199,695 L240,695 L262,732 L203,732 Z" />
+            </g>
+          </svg>
+
+          <!-- ==================== SVG VISTA TRASEIRA ==================== -->
+          <svg id="svgBack" class="body-svg hidden" viewBox="0 0 360 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa anatômico vista traseira">
+            <!-- Silhueta Base -->
+            <g class="silhouette-group">
+              <path class="silhouette-shape" d="M180,22 C205,22 222,42 222,70 C222,98 206,120 194,126 L195,148 L165,148 L166,126 C154,120 138,98 138,70 C138,42 155,22 180,22 Z" />
+              <path class="silhouette-shape" d="
+                M165,148 C142,154 114,160 98,176 C84,190 78,214 72,248 L56,320 L40,382 C34,394 26,412 31,426 C35,436 46,435 50,425 L56,414 L60,424 C63,431 70,428 70,418 L66,396 L86,330 L108,262 L114,218
+                L117,298 L122,368 L112,418 C108,455 110,495 118,548 L124,625 L122,684 C112,702 96,716 98,728 C101,738 138,738 152,728 C160,722 162,700 162,684 L164,620 L172,535 L178,448 L182,448 L188,535 L196,620 L198,684 C198,700 200,722 208,728 C222,738 259,738 262,728 C264,716 248,702 238,684 L236,625 L242,548 C250,495 252,455 248,418 L238,368 L243,298 L246,218
+                L252,262 L274,330 L294,396 L290,418 C290,428 297,431 300,424 L304,414 L310,425 C314,435 325,436 329,426 C334,412 326,394 320,382 L304,320 L288,248 C282,214 276,190 262,176 C246,160 218,154 195,148 Z
+              " />
+              <!-- Linha da coluna -->
+              <path class="anatomical-detail" d="M180,126 L180,395" />
+              <path class="anatomical-detail" d="M126,385 Q154,422 180,398 Q206,422 234,385" />
+            </g>
+
+            <!-- REGIÕES CLICÁVEIS (COSTAS) -->
+            <g class="hotspots-group">
+              <!-- Nuca / Occipital -->
+              <path class="hotspot" data-region="nuca" d="M144,68 C144,44 160,26 180,26 C200,26 216,44 216,68 C216,96 200,116 180,118 C160,116 144,96 144,68 Z" />
+              <!-- Pescoço Posterior (Cervical) -->
+              <rect class="hotspot" data-region="cervical" x="163" y="120" width="34" height="32" rx="6" />
+
+              <!-- Trapézio / Superior das costas (Esq do paciente está à esquerda na vista traseira) -->
+              <path class="hotspot" data-region="trapezio_esq" d="M104,162 L177,154 L177,204 L94,196 Z" />
+              <path class="hotspot" data-region="trapezio_dir" d="M183,154 L256,162 L266,196 L183,204 Z" />
+
+              <!-- Escápula / Meio das costas (Torácica) -->
+              <path class="hotspot" data-region="escapula_toracica" d="M118,206 L242,206 L236,276 L124,276 Z" />
+
+              <!-- Região dos Rins (Flancos posteriores) -->
+              <rect class="hotspot" data-region="rim_esq" x="122" y="280" width="34" height="58" rx="10" />
+              <rect class="hotspot" data-region="rim_dir" x="204" y="280" width="34" height="58" rx="10" />
+
+              <!-- Lombar -->
+              <rect class="hotspot" data-region="lombar" x="159" y="280" width="42" height="68" rx="8" />
+
+              <!-- Sacro / Cóccix -->
+              <path class="hotspot" data-region="sacro" d="M161,351 L199,351 L192,398 L168,398 Z" />
+
+              <!-- Glúteos -->
+              <path class="hotspot" data-region="gluteo_esq" d="M114,358 L160,358 L166,422 L114,418 Z" />
+              <path class="hotspot" data-region="gluteo_dir" d="M200,358 L246,358 L246,418 L194,422 Z" />
+
+              <!-- Tríceps -->
+              <path class="hotspot" data-region="triceps_esq" d="M84,206 L112,212 L103,282 L73,276 Z" />
+              <path class="hotspot" data-region="triceps_dir" d="M276,206 L248,212 L257,282 L287,276 Z" />
+
+              <!-- Posterior do Cotovelo -->
+              <ellipse class="hotspot" data-region="cotovelo_post_esq" cx="84" cy="296" rx="16" ry="15" />
+              <ellipse class="hotspot" data-region="cotovelo_post_dir" cx="276" cy="296" rx="16" ry="15" />
+
+              <!-- Posterior do Antebraço e Punho -->
+              <path class="hotspot" data-region="antebraco_post_esq" d="M67,313 L95,319 L72,390 L47,382 Z" />
+              <path class="hotspot" data-region="antebraco_post_dir" d="M293,313 L265,319 L288,390 L313,382 Z" />
+
+              <!-- Posterior da Coxa (Isquiotibiais) -->
+              <path class="hotspot" data-region="posterior_coxa_esq" d="M114,424 L173,424 L166,530 L120,530 Z" />
+              <path class="hotspot" data-region="posterior_coxa_dir" d="M187,424 L246,424 L240,530 L194,530 Z" />
+
+              <!-- Fossa Poplítea (Atrás do joelho) -->
+              <ellipse class="hotspot" data-region="fossa_poplitea_esq" cx="143" cy="548" rx="22" ry="17" />
+              <ellipse class="hotspot" data-region="fossa_poplitea_dir" cx="217" cy="548" rx="22" ry="17" />
+
+              <!-- Panturrilha -->
+              <path class="hotspot" data-region="panturrilha_esq" d="M122,568 L165,568 L158,656 L126,656 Z" />
+              <path class="hotspot" data-region="panturrilha_dir" d="M195,568 L238,568 L234,656 L202,656 Z" />
+
+              <!-- Tendão de Aquiles / Calcanhar -->
+              <rect class="hotspot" data-region="aquiles_esq" x="128" y="659" width="28" height="36" rx="8" />
+              <rect class="hotspot" data-region="aquiles_dir" x="204" y="659" width="28" height="36" rx="8" />
+
+              <!-- Sola do Pé / Arco Plantar -->
+              <path class="hotspot" data-region="sola_pe_esq" d="M118,697 L160,697 L157,732 L98,732 Z" />
+              <path class="hotspot" data-region="sola_pe_dir" d="M200,697 L242,697 L262,732 L203,732 Z" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- LEGENDA E BOTÃO LIMPAR -->
+      <div class="legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="dot dot-available"></span> Região disponível</span>
+          <span class="legend-item"><span class="dot dot-hover"></span> Em foco</span>
+          <span class="legend-item"><span class="dot dot-pain"></span> Área com dor</span>
+        </div>
+        <button type="button" class="btn-clear" id="btnClear">Limpar seleção</button>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: DETALHES + HISTÓRICO -->
+    <div class="right-column">
+      <!-- DETALHES DA REGIÃO -->
+      <section class="card" aria-live="polite">
+        <div class="card-header">
+          <h2 class="card-title">Detalhes da Região Selecionada</h2>
+        </div>
+
+        <div class="detail-body" id="detailContainer">
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">🩺</div>
+            <h3>Nenhuma região selecionada</h3>
+            <p>
+              Clique diretamente sobre qualquer parte do corpo humano ao lado (ou use a barra de busca acima) para consultar possíveis causas, cuidados de alívio e sinais de alerta.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTÓRICO RECENTE -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Histórico Recente de Sintomas</h2>
+          <button type="button" class="btn-clear" id="btnClearHistory" style="font-size: 0.72rem; padding: 0.25rem 0.6rem;">
+            Limpar histórico
+          </button>
+        </div>
+        <div class="history-list" id="historyList">
+          <p class="history-empty">As regiões que você selecionar aparecerão salvas aqui.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Aviso: Este aplicativo tem caráter exclusivamente informativo e educativo, não substituindo diagnóstico, prescrição ou avaliação médica profissional. Em caso de emergência, procure atendimento imediato.
+  </footer>
+
+  <!-- TOOLTIP FLUTUANTE -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================================================
+         BANCO DE DADOS ANATÔMICO (Português)
+         ============================================================ */
+      const REGIONS = {
+        /* ---------------- VISTA FRONTAL ---------------- */
+        cabeca_frontal: {
+          name: "Cabeça / Crânio (Frontal)",
+          view: "front",
+          causes: [
+            "Cefaleia tensional por estresse ou cansaço visual",
+            "Enxaqueca (migrânea)",
+            "Desidratação ou longos períodos em jejum",
+            "Sinusite aguda ou crônica"
+          ],
+          relief: [
+            "Repousar em ambiente silencioso e com pouca luz",
+            "Aplicar compressa fria ou morna na testa por 15 minutos",
+            "Beber água e manter alimentação regular",
+            "Realizar pausa de telas e respiração profunda"
+          ],
+          alerts: [
+            "Dor súbita e muito intensa ('pior dor da vida')",
+            "Febre alta, rigidez no pescoço ou confusão mental",
+            "Alterações na fala, visão ou fraqueza em um lado do corpo"
+          ]
+        },
+        olhos: {
+          name: "Olhos / Região Ocular",
+          view: "front",
+          causes: [
+            "Fadiga ocular por uso prolongado de telas",
+            "Olho seco ou alergia ocular",
+            "Conjuntivite ou blefarite",
+            "Aumento da pressão intraocular (glaucoma)"
+          ],
+          relief: [
+            "Aplicar a regra 20-20-20 (olhar para longe a cada 20 min)",
+            "Fazer compressas suaves com água filtrada ou soro fisiológico",
+            "Usar colírios lubrificantes recomendados por profissional",
+            "Evitar coçar os olhos e reduzir o brilho das telas"
+          ],
+          alerts: [
+            "Perda súbita de visão ou visão embaçada persistente",
+            "Dor intensa acompanhada de halos ao redor das luzes",
+            "Trauma ocular ou exposição a produtos químicos"
+          ]
+        },
+        rosto_mandibula: {
+          name: "Rosto / Seios da Face / Mandíbula",
+          view: "front",
+          causes: [
+            "Sinusite (pressão nas maçãs do rosto e testa)",
+            "Disfunção temporomandibular (DTM) ou bruxismo",
+            "Dor de dente ou infecção gengival",
+            "Neuralgia do trigêmeo"
+          ],
+          relief: [
+            "Inalação de vapor morno para aliviar congestão nasal",
+            "Compressa morna na região da mandíbula para relaxar músculos",
+            "Evitar alimentos muito duros ou mascar chicletes",
+            "Higiene nasal com soro fisiológico"
+          ],
+          alerts: [
+            "Inchaço facial importante ou dificuldade para abrir a boca",
+            "Febre alta com secreção purulenta",
+            "Dor facial aguda tipo choque elétrico recorrente"
+          ]
+        },
+        pescoco_anterior: {
+          name: "Pescoço / Garganta (Anterior)",
+          view: "front",
+          causes: [
+            "Faringite, amigdalite ou infecção viral",
+            "Refluxo gastroesofágico",
+            "Tensão muscular anterior ou linfonodos inflamados",
+            "Alterações da tireoide"
+          ],
+          relief: [
+            "Manter boa hidratação com líquidos mornos ou frescos",
+            "Gargarejo com água morna e sal (uso eventual)",
+            "Evitar falar alto ou forçar a voz",
+            "Descanso vocal e ambiente umidificado"
+          ],
+          alerts: [
+            "Dificuldade para respirar ou engolir saliva",
+            "Inchaço rápido no pescoço ou voz abafada",
+            "Febre persistente por mais de 3 dias"
+          ]
+        },
+        ombro_dir: {
+          name: "Ombro Direito",
+          view: "front",
+          causes: [
+            "Tendinite ou bursite no manguito rotador",
+            "Sobrecarga muscular por esforço repetitivo",
+            "Má postura ao trabalhar ou dormir",
+            "Dor irradiada da vesícula biliar ou coluna cervical"
+          ],
+          relief: [
+            "Repouso relativo evitando elevar o braço acima da cabeça",
+            "Compressa fria nas primeiras 48h de dor aguda",
+            "Alongamentos leves sem forçar a articulação",
+            "Ajustar a altura da cadeira e do monitor"
+          ],
+          alerts: [
+            "Deformidade visível após queda ou trauma",
+            "Incapacidade total de movimentar o braço",
+            "Dor acompanhada de falta de ar ou náuseas intensas"
+          ]
+        },
+        ombro_esq: {
+          name: "Ombro Esquerdo",
+          view: "front",
+          causes: [
+            "Tendinite ou bursite do ombro",
+            "Contratura muscular por estresse ou postura",
+            "Lesão por esforço repetitivo ou treino",
+            "Possível dor irradiada de origem cardíaca (atenção aos sintomas)"
+          ],
+          relief: [
+            "Repouso da articulação e compressa fria em dor aguda",
+            "Compressa morna se a dor for por tensão muscular crônica",
+            "Evitar carregar bolsas pesadas no lado esquerdo",
+            "Pausas ergonômicas durante o trabalho"
+          ],
+          alerts: [
+            "Dor no ombro esquerdo associada a aperto no peito",
+            "Suor frio, falta de ar, tontura ou náusea",
+            "Perda súbita de força ou formigamento no braço"
+          ]
+        },
+        torax: {
+          name: "Tórax / Peito (Superior e Central)",
+          view: "front",
+          causes: [
+            "Tensão muscular peitoral ou costocondrite",
+            "Refluxo gastroesofágico (azia / queimação)",
+            "Ansiedade ou crises de pânico",
+            "Infecções respiratórias ou causas cardíacas"
+          ],
+          relief: [
+            "Sentar-se confortavelmente e respirar de forma lenta e profunda",
+            "Evitar deitar logo após refeições pesadas",
+            "Compressa morna em casos de tensão muscular confirmada",
+            "Evitar esforços físicos até avaliação da dor"
+          ],
+          alerts: [
+            "Dor em aperto ou queimação irradiando para braço, costas ou mandíbula",
+            "Falta de ar, suor frio, palidez ou desmaio",
+            "Dor intensa que piora rapidamente — procure emergência imediatamente"
+          ]
+        },
+        abdomen_superior: {
+          name: "Abdômen Superior (Epigástrio / Estômago)",
+          view: "front",
+          causes: [
+            "Gastrite, azia ou má digestão",
+            "Refluxo gastroesofágico",
+            "Excesso de alimentação, café ou alimentos irritantes",
+            "Estresse emocional"
+          ],
+          relief: [
+            "Preferir refeições leves, fracionadas e sem frituras",
+            "Evitar café, álcool, refrigerantes e alimentos ácidos",
+            "Não deitar imediatamente após comer",
+            "Manter hidratação com água em pequenos goles"
+          ],
+          alerts: [
+            "Dor muito forte que irradia para as costas",
+            "Vômitos persistentes ou com sangue",
+            "Fezes escuras (aspecto de borra de café) ou febre"
+          ]
+        },
+        abdomen_lat_dir: {
+          name: "Abdômen Lateral Direito (Hipocôndrio / Flanco)",
+          view: "front",
+          causes: [
+            "Acúmulo de gases intestinais",
+            "Cólica biliar (vesícula) ou alterações hepáticas",
+            "Infecção urinária ou cálculo renal",
+            "Distensão muscular lateral"
+          ],
+          relief: [
+            "Hidratação adequada e alimentação leve",
+            "Caminhada suave para ajudar na eliminação de gases",
+            "Evitar alimentos muito gordurosos",
+            "Repouso em posição confortável"
+          ],
+          alerts: [
+            "Dor que desce para o lado inferior direito e piora ao caminhar",
+            "Pele ou olhos amarelados (icterícia)",
+            "Febre, calafrios ou ardência intensa ao urinar"
+          ]
+        },
+        abdomen_lat_esq: {
+          name: "Abdômen Lateral Esquerdo (Hipocôndrio / Flanco)",
+          view: "front",
+          causes: [
+            "Gases presos ou constipação intestinal",
+            "Síndrome do intestino irritável",
+            "Cálculo renal ou infecção urinária",
+            "Esforço muscular ou gastrite"
+          ],
+          relief: [
+            "Ingerir água e fibras solúveis conforme tolerância",
+            "Compressa morna leve no abdômen em caso de cólica por gases",
+            "Reduzir alimentos fermentativos temporariamente",
+            "Repouso e observação da evolução"
+          ],
+          alerts: [
+            "Dor aguda e constante acompanhada de febre",
+            "Sangue na urina ou nas fezes",
+            "Vômitos frequentes e abdômen endurecido"
+          ]
+        },
+        abdomen_inferior: {
+          name: "Abdômen Inferior (Baixo-Ventre / Pelve)",
+          view: "front",
+          causes: [
+            "Cólicas intestinais ou constipação",
+            "Infecção do trato urinário (cistite)",
+            "Cólicas menstruais ou alterações pélvicas",
+            "Hérnia inguinal ou apendicite (em casos agudos)"
+          ],
+          relief: [
+            "Bolsa de água morna no baixo-ventre",
+            "Boa ingestão de água ao longo do dia",
+            "Repouso relativo e alimentação rica em fibras",
+            "Evitar segurar a urina por longos períodos"
+          ],
+          alerts: [
+            "Dor intensa no lado inferior direito com náuseas e febre",
+            "Sangramento vaginal anormal ou dor durante a gestação",
+            "Incapacidade de urinar ou dor insuportável"
+          ]
+        },
+        biceps_dir: {
+          name: "Braço / Bíceps Direito",
+          view: "front",
+          causes: [
+            "Distensão muscular ou fadiga pós-treino",
+            "Tendinite do bíceps",
+            "Esforço repetitivo ao carregar peso",
+            "Contusão local"
+          ],
+          relief: [
+            "Repouso do braço e redução de carga",
+            "Compressa fria por 15–20 minutos em caso de inchaço",
+            "Alongamento suave quando a dor aguda passar",
+            "Manter o membro apoiado ao descansar"
+          ],
+          alerts: [
+            "Deformidade visível no músculo ('sinal do Popeye')",
+            "Hematoma extenso e perda súbita de força",
+            "Inchaço quente e avermelhado"
+          ]
+        },
+        biceps_esq: {
+          name: "Braço / Bíceps Esquerdo",
+          view: "front",
+          causes: [
+            "Fadiga ou estiramento muscular",
+            "Tendinite do bíceps",
+            "Tensão postural",
+            "Dor irradiada (avaliar se há sintomas torácicos)"
+          ],
+          relief: [
+            "Evitar levantar objetos pesados",
+            "Aplicar gelo envolvido em pano por 15 minutos",
+            "Massagem leve no entorno do músculo",
+            "Alongar suavemente após alívio inicial"
+          ],
+          alerts: [
+            "Dor associada a aperto no peito ou falta de ar",
+            "Perda de sensibilidade ou formigamento intenso",
+            "Estalo seguido de fraqueza e hematoma"
+          ]
+        },
+        cotovelo_dir: {
+          name: "Cotovelo Direito",
+          view: "front",
+          causes: [
+            "Epicondilite (cotovelo de tenista ou golfista)",
+            "Bursite ou sobrecarga articular",
+            "Uso repetitivo de mouse/teclado",
+            "Trauma ou pancada local"
+          ],
+          relief: [
+            "Pausar movimentos repetitivos de punho e antebraço",
+            "Aplicar compressa fria por 15 minutos",
+            "Ajustar apoio de braço na estação de trabalho",
+            "Alongamento suave dos músculos do antebraço"
+          ],
+          alerts: [
+            "Inchaço importante com calor local e febre",
+            "Bloqueio do movimento ou deformidade após queda",
+            "Formigamento persistente nos dedos"
+          ]
+        },
+        cotovelo_esq: {
+          name: "Cotovelo Esquerdo",
+          view: "front",
+          causes: [
+            "Epicondilite lateral ou medial",
+            "Esforço repetitivo",
+            "Bursite olecraniana",
+            "Desgaste ou inflamação articular"
+          ],
+          relief: [
+            "Repouso relativo e compressa fria local",
+            "Evitar apoiar os cotovelos em superfícies duras",
+            "Alongamentos graduais sem provocar dor",
+            "Rever ergonomia do trabalho"
+          ],
+          alerts: [
+            "Impossibilidade de esticar ou dobrar o braço",
+            "Inchaço súbito após pancada",
+            "Perda de força na mão"
+          ]
+        },
+        antebraco_dir: {
+          name: "Antebraço Direito",
+          view: "front",
+          causes: [
+            "Tensão muscular por digitação ou uso intenso do mouse",
+            "Tendinite dos flexores/extensores",
+            "Esforço físico com ferramentas ou musculação",
+            "Cãibra ou fadiga local"
+          ],
+          relief: [
+            "Pausas a cada 45 minutos para soltar as mãos",
+            "Alongar punho puxando levemente os dedos para trás e para baixo",
+            "Compressa fria se houver sensação de queimação ou inchaço",
+            "Apoiar corretamente os antebraços ao digitar"
+          ],
+          alerts: [
+            "Dormência contínua nos dedos ou perda de força para segurar objetos",
+            "Inchaço rígido e dor extrema após trauma",
+            "Vermelhidão intensa em trajeto venoso"
+          ]
+        },
+        antebraco_esq: {
+          name: "Antebraço Esquerdo",
+          view: "front",
+          causes: [
+            "Sobrecarga por esforço repetitivo",
+            "Tendinite ou contratura muscular",
+            "Postura inadequada ao digitar",
+            "Pancada ou distensão leve"
+          ],
+          relief: [
+            "Descansar o membro e reduzir movimentos repetitivos",
+            "Alongamentos suaves de flexores e extensores",
+            "Compressa morna para rigidez ou fria se inflamado",
+            "Hidratação adequada"
+          ],
+          alerts: [
+            "Dor que irradia do peito até o antebraço esquerdo",
+            "Perda de força ou dormência progressiva",
+            "Edema acentuado após queda"
+          ]
+        },
+        punho_dir: {
+          name: "Punho Direito",
+          view: "front",
+          causes: [
+            "Síndrome do túnel do carpo",
+            "Tendinite (como tenossinovite de De Quervain)",
+            "Entorse após apoio em queda",
+            "Uso excessivo de celular ou teclado"
+          ],
+          relief: [
+            "Manter o punho em posição neutra durante o uso de telas",
+            "Compressa fria por 15 minutos",
+            "Fazer pausas frequentes e alongamentos delicados",
+            "Uso eventual de tala ergonômica se orientado"
+          ],
+          alerts: [
+            "Formigamento noturno persistente que acorda você",
+            "Deformidade ou incapacidade de mexer após queda",
+            "Inchaço e dor que impedem atividades básicas"
+          ]
+        },
+        punho_esq: {
+          name: "Punho Esquerdo",
+          view: "front",
+          causes: [
+            "Síndrome do túnel do carpo",
+            "Tendinite por repetição",
+            "Entorse ou sobrecarga",
+            "Inflamação articular"
+          ],
+          relief: [
+            "Repouso e redução do uso de smartphone com uma mão",
+            "Compressa fria em fase aguda",
+            "Ajuste ergonômico do teclado",
+            "Alongamento suave de punho"
+          ],
+          alerts: [
+            "Queda de objetos da mão por perda de força",
+            "Inchaço intenso e hematoma",
+            "Dor severa ao repouso"
+          ]
+        },
+        mao_dir: {
+          name: "Mão / Dedos Direito",
+          view: "front",
+          causes: [
+            "Fadiga muscular por digitação ou atividades manuais",
+            "Artrite, artrose ou dedo em gatilho",
+            "Entorse ou pequena contusão",
+            "Compressão nervosa no punho"
+          ],
+          relief: [
+            "Banhos mornos rápidos em caso de rigidez matinal",
+            "Compressa fria se houver inchaço recente",
+            "Abrir e fechar as mãos suavemente para ativar circulação",
+            "Evitar movimentos de pinça repetitivos"
+          ],
+          alerts: [
+            "Dedos arroxeados, muito frios ou sem sensibilidade",
+            "Corte profundo ou sinal de infecção (pus, calor, febre)",
+            "Deformidade articular após impacto"
+          ]
+        },
+        mao_esq: {
+          name: "Mão / Dedos Esquerdo",
+          view: "front",
+          causes: [
+            "Sobrecarga articular ou tendínea",
+            "Artrite ou desgaste nos dedos",
+            "Pequenos traumas ou cãibras",
+            "Dormência por compressão nervosa"
+          ],
+          relief: [
+            "Repouso das atividades manuais intensas",
+            "Alongamentos suaves de cada dedo",
+            "Compressa fria para inflamação aguda",
+            "Evitar exposição ao frio intenso se houver sensibilidade"
+          ],
+          alerts: [
+            "Perda súbita de movimento ou força",
+            "Inchaço rápido com dor pulsante",
+            "Dedos pálidos ou azulados"
+          ]
+        },
+        quadril_dir: {
+          name: "Quadril / Virilha Direito",
+          view: "front",
+          causes: [
+            "Bursite trocantérica ou impacto femoroacetabular",
+            "Estiramento dos músculos adutores (virilha)",
+            "Hérnia inguinal",
+            "Artrose do quadril ou dor irradiada da lombar"
+          ],
+          relief: [
+            "Evitar atividades de alto impacto (corrida/saltos)",
+            "Dormir com travesseiro entre os joelhos se deitar de lado",
+            "Compressa fria em caso de dor aguda",
+            "Alongamentos leves sem forçar a amplitude"
+          ],
+          alerts: [
+            "Abaulamento (caroço) doloroso na virilha",
+            "Incapacidade de apoiar o peso na perna",
+            "Febre acompanhada de dor articular forte"
+          ]
+        },
+        quadril_esq: {
+          name: "Quadril / Virilha Esquerdo",
+          view: "front",
+          causes: [
+            "Bursite ou tendinite do quadril",
+            "Distensão muscular na virilha",
+            "Hérnia inguinal",
+            "Sobrecarga postural ou artrose"
+          ],
+          relief: [
+            "Repouso relativo e redução de caminhadas longas",
+            "Compressa fria por 15 minutos",
+            "Evitar cruzar as pernas por longos períodos",
+            "Manter calçados confortáveis e com bom amortecimento"
+          ],
+          alerts: [
+            "Dor súbita após queda com dificuldade para levantar",
+            "Caroço rígido na virilha com náuseas",
+            "Dor intensa mesmo deitado"
+          ]
+        },
+        coxa_ant_dir: {
+          name: "Coxa (Anterior / Quadríceps) Direita",
+          view: "front",
+          causes: [
+            "Dor muscular tardia após exercícios",
+            "Estiramento ou contratura do quadríceps",
+            "Contusão muscular ('paulistinha')",
+            "Dor irradiada de nervos da coluna lombar"
+          ],
+          relief: [
+            "Repouso ativo e hidratação",
+            "Compressa fria nas primeiras 48h após trauma/estiramento",
+            "Elevação suave da perna ao descansar",
+            "Alongamento leve quando a dor diminuir"
+          ],
+          alerts: [
+            "Inchaço quente, vermelhidão e dor intensa (risco de trombose)",
+            "Incapacidade de dobrar o joelho ou apoiar o pé",
+            "Hematoma grande que aumenta rapidamente"
+          ]
+        },
+        coxa_ant_esq: {
+          name: "Coxa (Anterior / Quadríceps) Esquerda",
+          view: "front",
+          causes: [
+            "Fadiga ou microlesão pós-treino",
+            "Distensão muscular",
+            "Impacto direto ou pancada",
+            "Tensão irradiada do quadril ou lombar"
+          ],
+          relief: [
+            "Aplicar gelo envolvido em pano por 15 minutos",
+            "Repouso relativo e pausa nos treinos de perna",
+            "Compressa morna se for apenas rigidez muscular",
+            "Ingerir líquidos e eletrólitos"
+          ],
+          alerts: [
+            "Edema assimétrico com calor e dor ao toque",
+            "Dormência extensa na parte da frente da coxa",
+            "Fraqueza súbita ao caminhar"
+          ]
+        },
+        joelho_dir: {
+          name: "Joelho Direito",
+          view: "front",
+          causes: [
+            "Condromalácia patelar (desgaste na cartilagem)",
+            "Tendinite patelar ou bursite",
+            "Entorse ligamentar ou lesão de menisco",
+            "Artrose ou excesso de peso/impacto"
+          ],
+          relief: [
+            "Repouso evitando escadas, agachamentos e corrida",
+            "Aplicar compressa fria por 15–20 minutos",
+            "Manter a perna elevada para reduzir inchaço",
+            "Usar tênis com bom amortecimento"
+          ],
+          alerts: [
+            "Joelho travado ou falseando ao pisar",
+            "Inchaço grande logo após torção ou estalo",
+            "Vermelhidão, calor local e febre"
+          ]
+        },
+        joelho_esq: {
+          name: "Joelho Esquerdo",
+          view: "front",
+          causes: [
+            "Sobrecarga articular ou condromalácia",
+            "Lesão meniscal ou ligamentar",
+            "Tendinite ou bursite",
+            "Desgaste natural (osteoartrite)"
+          ],
+          relief: [
+            "Reduzir impacto e dar descanso à articulação",
+            "Compressa fria após atividades que gerem dor",
+            "Elevar a perna ao sentar ou deitar",
+            "Fortalecimento muscular orientado após melhora"
+          ],
+          alerts: [
+            "Incapacidade de sustentar o peso corporal",
+            "Deformidade visível ou derrame articular rápido",
+            "Dor intensa que piora à noite"
+          ]
+        },
+        canela_dir: {
+          name: "Canela / Tíbia Direita",
+          view: "front",
+          causes: [
+            "Canelite (síndrome do estresse tibial medial)",
+            "Excesso de corrida/caminhada em superfície dura",
+            "Calçado inadequado ou gasto",
+            "Pancada direta na tíbia"
+          ],
+          relief: [
+            "Reduzir volume e impacto dos exercícios",
+            "Aplicar gelo por 15 minutos após caminhar",
+            "Alongar panturrilha e músculos da perna",
+            "Trocar calçados sem amortecimento"
+          ],
+          alerts: [
+            "Dor muito localizada em um único ponto ósseo (risco de fratura por estresse)",
+            "Inchaço intenso, pele brilhante ou vermelhidão",
+            "Dor mesmo em repouso absoluto"
+          ]
+        },
+        canela_esq: {
+          name: "Canela / Tíbia Esquerda",
+          view: "front",
+          causes: [
+            "Canelite por impacto repetitivo",
+            "Fadiga muscular tibial",
+            "Contusão local",
+            "Falta de alongamento ou tênis inadequado"
+          ],
+          relief: [
+            "Pausa temporária em corridas e saltos",
+            "Compressa fria local",
+            "Elevação das pernas ao final do dia",
+            "Alongamento suave de tornozelo e panturrilha"
+          ],
+          alerts: [
+            "Dor aguda pontual que piora ao saltar ou pisar",
+            "Edema progressivo e calor local",
+            "Formigamento ou palidez no pé"
+          ]
+        },
+        tornozelo_dir: {
+          name: "Tornozelo Direito",
+          view: "front",
+          causes: [
+            "Entorse ('virar o pé')",
+            "Tendinite ou inflamação ligamentar",
+            "Sobrecarga por ficar muito tempo em pé",
+            "Retenção de líquidos"
+          ],
+          relief: [
+            "Protocolo básico: Repouso, Gelo, Compressão leve e Elevação",
+            "Evitar pisar de forma inadequada ou usar salto alto",
+            "Apoiar a perna acima do nível do coração ao descansar",
+            "Retomar caminhadas gradualmente"
+          ],
+          alerts: [
+            "Incapacidade de dar 4 passos apoiando o pé",
+            "Hematoma muito extenso e inchaço imediato",
+            "Dor óssea intensa ao toque leve"
+          ]
+        },
+        tornozelo_esq: {
+          name: "Tornozelo Esquerdo",
+          view: "front",
+          causes: [
+            "Entorse ligamentar",
+            "Sobrecarga ou tendinite",
+            "Inchaço circulatório no fim do dia",
+            "Artrite ou gota (se dor aguda articular)"
+          ],
+          relief: [
+            "Repouso relativo e compressa fria por 15–20 min",
+            "Elevar o pé para auxiliar o retorno venoso",
+            "Usar calçado firme e confortável",
+            "Evitar terrenos irregulares durante a recuperação"
+          ],
+          alerts: [
+            "Deformidade articular após queda ou torção",
+            "Tornozelo muito quente, vermelho e latejante",
+            "Perda de sensibilidade nos dedos do pé"
+          ]
+        },
+        pe_dir: {
+          name: "Pé / Dedos Direito",
+          view: "front",
+          causes: [
+            "Calçado apertado ou inadequado",
+            "Sobrecarga plantar ou metatarsalgia",
+            "Tendinite no dorso do pé",
+            "Gota (especialmente no dedão) ou entorse"
+          ],
+          relief: [
+            "Usar sapatos largos e com bom suporte",
+            "Escalda-pés morno para relaxar no fim do dia",
+            "Compressa fria se houver inchaço ou vermelhidão",
+            "Elevar os pés por 15 minutos"
+          ],
+          alerts: [
+            "Dor extrema súbita com articulação inchada e vermelha",
+            "Feridas que não cicatrizam (atenção especial em diabéticos)",
+            "Dedos frios, pálidos ou dormentes"
+          ]
+        },
+        pe_esq: {
+          name: "Pé / Dedos Esquerdo",
+          view: "front",
+          causes: [
+            "Compressão por calçados",
+            "Fadiga por permanecer muito tempo em pé",
+            "Pequenas torções ou contusões",
+            "Inflamação articular ou neuropatia"
+          ],
+          relief: [
+            "Optar por calçados confortáveis e palmilhas macias",
+            "Compressa fria em caso de dor aguda",
+            "Alongar suavemente os dedos do pé",
+            "Descanso com pés elevados"
+          ],
+          alerts: [
+            "Impossibilidade de apoiar o peso no pé",
+            "Inchaço acentuado acompanhado de febre",
+            "Perda de sensibilidade ou mudança de cor nos dedos"
+          ]
+        },
+
+        /* ---------------- VISTA TRASEIRA ---------------- */
+        nuca: {
+          name: "Nuca / Base do Crânio (Occipital)",
+          view: "back",
+          causes: [
+            "Cefaleia tensional occipital",
+            "Tensão cervical por uso excessivo de celular ('pescoço de texto')",
+            "Noite mal dormida ou travesseiro inadequado",
+            "Aumento da pressão arterial (pode causar desconforto na nuca)"
+          ],
+          relief: [
+            "Aplicar compressa morna na base da nuca por 15 min",
+            "Ajustar a tela do computador na altura dos olhos",
+            "Alongar o pescoço lentamente para os lados",
+            "Se possível, aferir a pressão arterial"
+          ],
+          alerts: [
+            "Rigidez intensa na nuca acompanhada de febre alta",
+            "Dor súbita e explosiva",
+            "Tontura intensa, visão dupla ou vômitos"
+          ]
+        },
+        cervical: {
+          name: "Pescoço Posterior (Cervical)",
+          view: "back",
+          causes: [
+            "Torcicolo ou contratura muscular",
+            "Má postura diante do computador ou celular",
+            "Hérnia de disco ou desgaste cervical",
+            "Estresse emocional"
+          ],
+          relief: [
+            "Compressa morna para relaxar a musculatura",
+            "Evitar movimentos bruscos de rotação",
+            "Usar travesseiro que mantenha o pescoço alinhado",
+            "Pausas frequentes para alongamento leve"
+          ],
+          alerts: [
+            "Dor que irradia para braço com formigamento ou choque",
+            "Fraqueza nas mãos ou dificuldade de coordenação",
+            "Dor após acidente ou queda"
+          ]
+        },
+        trapezio_esq: {
+          name: "Parte Superior das Costas / Trapézio Esquerdo",
+          view: "back",
+          causes: [
+            "Estresse e tensão muscular acumulada",
+            "Bolsa ou mochila pesada em um só ombro",
+            "Postura curvada por longas horas",
+            "Pontos-gatilho (nós musculares)"
+          ],
+          relief: [
+            "Compressa morna por 15–20 minutos",
+            "Automassagem suave com as pontas dos dedos",
+            "Alongamento lateral do pescoço",
+            "Reduzir carga unilateral nos ombros"
+          ],
+          alerts: [
+            "Dor acompanhada de falta de ar ou aperto no peito",
+            "Irradiação intensa para o braço esquerdo",
+            "Febre ou perda de peso sem causa aparente"
+          ]
+        },
+        trapezio_dir: {
+          name: "Parte Superior das Costas / Trapézio Direito",
+          view: "back",
+          causes: [
+            "Contratura muscular por postura ou estresse",
+            "Sobrecarga ao usar o mouse com o braço sem apoio",
+            "Treinos de ombro ou costas",
+            "Dormir em posição desconfortável"
+          ],
+          relief: [
+            "Aplicar calor local (bolsa morna) para soltar a fáscia",
+            "Pausas ergonômicas a cada hora",
+            "Apoiar corretamente o cotovelo ao usar o mouse",
+            "Alongamentos respiratórios e de ombros"
+          ],
+          alerts: [
+            "Dormência ou choque descendo para o braço direito",
+            "Dor constante que não melhora com repouso",
+            "Febre ou rigidez severa"
+          ]
+        },
+        escapula_toracica: {
+          name: "Escápula / Meio das Costas (Torácica)",
+          view: "back",
+          causes: [
+            "Má postura sentada (ombros projetados à frente)",
+            "Fadiga muscular dorsal",
+            "Estresse ou respiração curta",
+            "Irritação articular ou discal torácica"
+          ],
+          relief: [
+            "Fazer alongamento 'gato-vaca' ou abrir o peito suavemente",
+            "Compressa morna na região dorsal",
+            "Alternar períodos sentado e em pé",
+            "Fortalecimento leve da musculatura das costas"
+          ],
+          alerts: [
+            "Dor torácica intensa associada a falta de ar",
+            "Dor que rasga para o peito de forma súbita",
+            "Dificuldade para respirar fundo"
+          ]
+        },
+        lombar: {
+          name: "Lombar (Parte Inferior das Costas)",
+          view: "back",
+          causes: [
+            "Lombalgia mecânica (esforço ou postura inadequada)",
+            "Sedentarismo ou fraqueza do core",
+            "Hérnia de disco lombar ou pinçamento do ciático",
+            "Levantar peso curvando as costas"
+          ],
+          relief: [
+            "Evitar repouso absoluto prolongado; caminhadas curtas ajudam",
+            "Compressa morna para relaxamento muscular",
+            "Ao deitar de lado, usar travesseiro entre os joelhos",
+            "Dobrar os joelhos sempre que pegar objetos no chão"
+          ],
+          alerts: [
+            "Perda de controle da urina ou das fezes",
+            "Dormência na região da virilha ou fraqueza nas pernas",
+            "Dor intensa após queda ou acompanhada de febre"
+          ]
+        },
+        rim_esq: {
+          name: "Região dos Rins (Flanco Posterior Esquerdo)",
+          view: "back",
+          causes: [
+            "Cálculo renal (pedra nos rins)",
+            "Infecção renal (pielonefrite)",
+            "Tensão muscular paravertebral",
+            "Baixa ingestão de água"
+          ],
+          relief: [
+            "Aumentar a hidratação com água (se não houver restrição médica)",
+            "Repouso em posição confortável",
+            "Compressa morna leve no local",
+            "Observar cor e odor da urina"
+          ],
+          alerts: [
+            "Dor em cólica insuportável que irradia para a virilha",
+            "Febre alta, calafrios ou vômitos",
+            "Sangue na urina ou ardência intensa ao urinar"
+          ]
+        },
+        rim_dir: {
+          name: "Região dos Rins (Flanco Posterior Direito)",
+          view: "back",
+          causes: [
+            "Cálculo renal (pedra nos rins)",
+            "Infecção urinária alta (pielonefrite)",
+            "Contratura muscular no flanco",
+            "Desidratação frequente"
+          ],
+          relief: [
+            "Beber bastante água ao longo do dia",
+            "Repousar e evitar esforço físico",
+            "Compressa morna para conforto local",
+            "Monitorar sintomas urinários"
+          ],
+          alerts: [
+            "Dor súbita muito forte acompanhada de náusea",
+            "Febre alta e calafrios",
+            "Sangue na urina ou diminuição do volume urinário"
+          ]
+        },
+        sacro: {
+          name: "Sacro / Cóccix",
+          view: "back",
+          causes: [
+            "Ficar sentado por longos períodos em superfícies duras",
+            "Queda sentada ou trauma direto no cóccix",
+            "Inflamação sacroilíaca",
+            "Tensão lombar irradiada"
+          ],
+          relief: [
+            "Usar almofada ergonômica ou em formato de rosca",
+            "Levantar-se e caminhar a cada 40 minutos",
+            "Compressa fria após queda recente; morna se crônica",
+            "Evitar apoiar o peso diretamente na ponta da coluna"
+          ],
+          alerts: [
+            "Dormência na região perineal",
+            "Dificuldade para controlar urina ou intestino",
+            "Dor aguda após trauma grave"
+          ]
+        },
+        gluteo_esq: {
+          name: "Glúteo Esquerdo",
+          view: "back",
+          causes: [
+            "Síndrome do piriforme (compressão muscular do ciático)",
+            "Tensão pós-treino ou impacto",
+            "Ciatalgia (dor irradiada da lombar)",
+            "Bursite glútea"
+          ],
+          relief: [
+            "Alongamento suave do piriforme (cruzar a perna em '4')",
+            "Compressa morna ou liberação miofascial leve",
+            "Evitar carteira no bolso traseiro ao sentar",
+            "Alternar posição ao longo do dia"
+          ],
+          alerts: [
+            "Dor em choque descendo pela perna até o pé",
+            "Perda de força no pé ou dificuldade para ficar na ponta dos dedos",
+            "Inchaço quente e doloroso no local"
+          ]
+        },
+        gluteo_dir: {
+          name: "Glúteo Direito",
+          view: "back",
+          causes: [
+            "Síndrome do piriforme",
+            "Ciática irradiada da coluna lombar",
+            "Fadiga muscular por exercício",
+            "Permanecer muito tempo sentado"
+          ],
+          relief: [
+            "Alongar suavemente glúteos e quadril",
+            "Aplicar calor local por 15 minutos",
+            "Fazer pausas curtas para caminhar",
+            "Manter boa postura ao sentar"
+          ],
+          alerts: [
+            "Dormência ou fraqueza progressiva na perna direita",
+            "Dor severa que não cede em repouso",
+            "Vermelhidão ou abscesso após injeção local"
+          ]
+        },
+        triceps_esq: {
+          name: "Tríceps / Posterior do Braço Esquerdo",
+          view: "back",
+          causes: [
+            "Fadiga muscular pós-exercício",
+            "Distensão leve ou tendinite tricipital",
+            "Tensão ao apoiar o peso do corpo nos braços",
+            "Contratura local"
+          ],
+          relief: [
+            "Repouso relativo do braço",
+            "Compressa fria em caso de dor aguda",
+            "Alongamento suave passando o braço atrás da cabeça",
+            "Hidratação adequada"
+          ],
+          alerts: [
+            "Dor irradiada com aperto no peito ou suor frio",
+            "Inchaço rápido ou hematoma extenso",
+            "Perda de força para estender o cotovelo"
+          ]
+        },
+        triceps_dir: {
+          name: "Tríceps / Posterior do Braço Direito",
+          view: "back",
+          causes: [
+            "Dor muscular tardia após treino",
+            "Tendinite do tríceps",
+            "Esforço repetitivo de empurrar",
+            "Contusão local"
+          ],
+          relief: [
+            "Evitar treinos de força no braço até alívio",
+            "Compressa fria por 15 minutos se houver inflamação",
+            "Compressa morna para rigidez muscular",
+            "Alongamentos suaves"
+          ],
+          alerts: [
+            "Estalo seguido de deformidade no braço",
+            "Incapacidade de esticar o cotovelo",
+            "Calor local e vermelhidão intensa"
+          ]
+        },
+        cotovelo_post_esq: {
+          name: "Posterior do Cotovelo Esquerdo",
+          view: "back",
+          causes: [
+            "Bursite olecraniana (apoio prolongado em mesas)",
+            "Pancada direta na ponta do cotovelo",
+            "Tendinite do tríceps",
+            "Irritação do nervo ulnar ('choquinho')"
+          ],
+          relief: [
+            "Evitar apoiar o cotovelo em superfícies rígidas",
+            "Compressa fria para reduzir inchaço",
+            "Manter o braço em posição relaxada",
+            "Proteger o local de novos atritos"
+          ],
+          alerts: [
+            "Bolsa de líquido quente, vermelha e com febre",
+            "Dormência constante nos dedos mínimo e anelar",
+            "Impossibilidade de movimentar a articulação"
+          ]
+        },
+        cotovelo_post_dir: {
+          name: "Posterior do Cotovelo Direito",
+          view: "back",
+          causes: [
+            "Bursite olecraniana",
+            "Trauma ou atrito frequente na mesa",
+            "Tendinite posterior",
+            "Compressão do nervo ulnar"
+          ],
+          relief: [
+            "Usar apoio acolchoado ou evitar apoiar o cotovelo",
+            "Aplicar gelo envolvido em pano por 15 minutos",
+            "Repouso de atividades que exijam extensão com carga",
+            "Alongamento suave"
+          ],
+          alerts: [
+            "Edema acentuado com calor local e febre",
+            "Choque ou formigamento contínuo na mão",
+            "Deformidade após queda"
+          ]
+        },
+        antebraco_post_esq: {
+          name: "Posterior do Antebraço e Punho Esquerdo",
+          view: "back",
+          causes: [
+            "Tendinite dos extensores do punho",
+            "Sobrecarga por digitação ou atividades manuais",
+            "Fadiga muscular",
+            "Pequenas contusões"
+          ],
+          relief: [
+            "Pausas ergonômicas frequentes",
+            "Compressa fria se houver sensação de inflamação",
+            "Alongamento suave flexionando o punho para baixo",
+            "Reduzir carga de levantamento"
+          ],
+          alerts: [
+            "Perda de força para estender os dedos ou punho",
+            "Dormência progressiva",
+            "Inchaço intenso após impacto"
+          ]
+        },
+        antebraco_post_dir: {
+          name: "Posterior do Antebraço e Punho Direito",
+          view: "back",
+          causes: [
+            "Esforço repetitivo com mouse e teclado",
+            "Epicondilite lateral irradiada",
+            "Tendinite extensora",
+            "Cãibra ou tensão muscular"
+          ],
+          relief: [
+            "Ajustar ergonomia da estação de trabalho",
+            "Alongar suavemente punho e dedos",
+            "Aplicar compressa fria em caso de dor aguda",
+            "Intercalar tarefas manuais"
+          ],
+          alerts: [
+            "Incapacidade de movimentar o punho após queda",
+            "Inchaço quente e doloroso",
+            "Fraqueza acentuada na pegada"
+          ]
+        },
+        posterior_coxa_esq: {
+          name: "Posterior da Coxa (Isquiotibiais) Esquerda",
+          view: "back",
+          causes: [
+            "Estiramento muscular (comum em corrida/futebol)",
+            "Encurtamento muscular por ficar muito sentado",
+            "Dor irradiada do nervo ciático",
+            "Fadiga pós-treino"
+          ],
+          relief: [
+            "Repouso relativo e suspensão de corrida/sprints",
+            "Compressa fria por 15–20 min nas primeiras 48h",
+            "Elevação suave da perna ao descansar",
+            "Alongamentos muito leves após cessar a dor aguda"
+          ],
+          alerts: [
+            "Estalo súbito seguido de hematoma grande na parte de trás da coxa",
+            "Inchaço quente e endurecido",
+            "Dor intensa em choque vinda da coluna"
+          ]
+        },
+        posterior_coxa_dir: {
+          name: "Posterior da Coxa (Isquiotibiais) Direita",
+          view: "back",
+          causes: [
+            "Estiramento ou contratura dos isquiotibiais",
+            "Encurtamento por sedentarismo",
+            "Ciatalgia irradiada",
+            "Excesso de carga em exercícios"
+          ],
+          relief: [
+            "Aplicar gelo nas primeiras 48 horas após lesão",
+            "Evitar alongamentos agressivos enquanto estiver agudo",
+            "Repouso com perna apoiada",
+            "Retorno gradual às atividades"
+          ],
+          alerts: [
+            "Hematoma extenso descendo até o joelho",
+            "Fraqueza para dobrar o joelho",
+            "Sinais de trombose (inchaço, calor e vermelhidão)"
+          ]
+        },
+        fossa_poplitea_esq: {
+          name: "Parte de Trás do Joelho (Fossa Poplítea) Esquerda",
+          view: "back",
+          causes: [
+            "Cisto de Baker (acúmulo de líquido articular)",
+            "Tensão nos tendões posteriores do joelho",
+            "Lesão de menisco posterior",
+            "Estiramento da panturrilha alta"
+          ],
+          relief: [
+            "Repouso evitando agachamentos profundos",
+            "Compressa fria por 15 minutos",
+            "Elevar a perna para ajudar a drenar líquidos",
+            "Usar calçado estável e confortável"
+          ],
+          alerts: [
+            "Inchaço súbito, vermelhidão e calor em toda a panturrilha (risco de trombose)",
+            "Joelho travado ou dor intensa ao esticar",
+            "Caroço rígido pulsante"
+          ]
+        },
+        fossa_poplitea_dir: {
+          name: "Parte de Trás do Joelho (Fossa Poplítea) Direita",
+          view: "back",
+          causes: [
+            "Cisto de Baker",
+            "Tendinite ou sobrecarga posterior",
+            "Lesão meniscal",
+            "Encurtamento muscular"
+          ],
+          relief: [
+            "Reduzir impacto e caminhadas em aclives",
+            "Aplicar compressa fria local",
+            "Manter a perna elevada ao repousar",
+            "Evitar ajoelhar ou agachar profundamente"
+          ],
+          alerts: [
+            "Inchaço que desce para a panturrilha com dor forte",
+            "Pele brilhante, quente ou avermelhada",
+            "Falta de ar súbita associada à dor na perna"
+          ]
+        },
+        panturrilha_esq: {
+          name: "Panturrilha (Batata da Perna) Esquerda",
+          view: "back",
+          causes: [
+            "Cãibra muscular (desidratação ou fadiga)",
+            "Estiramento muscular (síndrome da pedrada)",
+            "Fadiga por permanecer muito tempo em pé",
+            "Alteração circulatória ou trombose venosa profunda"
+          ],
+          relief: [
+            "Alongar suavemente puxando a ponta do pé para cima",
+            "Beber água e repousar com a perna elevada",
+            "Compressa morna para cãibra; fria para estiramento recente",
+            "Evitar saltos e corridas até melhorar"
+          ],
+          alerts: [
+            "Inchaço em apenas uma perna com calor e vermelhidão",
+            "Dor forte ao apertar a panturrilha ou ao caminhar",
+            "Estalo súbito seguido de dificuldade para apoiar o pé"
+          ]
+        },
+        panturrilha_dir: {
+          name: "Panturrilha (Batata da Perna) Direita",
+          view: "back",
+          causes: [
+            "Cãibra por esforço ou baixa hidratação",
+            "Microlesão muscular ou estiramento",
+            "Retenção de líquidos / varizes",
+            "Trombose venosa profunda (atenção aos sinais)"
+          ],
+          relief: [
+            "Elevação das pernas por 15–20 minutos",
+            "Alongamento suave da panturrilha",
+            "Compressa fria se houver dor pós-trauma",
+            "Hidratação adequada"
+          ],
+          alerts: [
+            "Panturrilha inchada, dura, quente ou avermelhada",
+            "Dor que piora muito ao pisar",
+            "Falta de ar ou dor no peito associada"
+          ]
+        },
+        aquiles_esq: {
+          name: "Tendão de Aquiles / Calcanhar Esquerdo",
+          view: "back",
+          causes: [
+            "Tendinite de Aquiles por sobrecarga",
+            "Calçado muito rígido atrás do calcanhar",
+            "Encurtamento da panturrilha",
+            "Corrida ou saltos excessivos"
+          ],
+          relief: [
+            "Repouso relativo e compressa fria por 15 min",
+            "Evitar calçados totalmente rasteiros temporariamente",
+            "Usar sapatos com leve amortecimento no calcanhar",
+            "Alongamento suave da panturrilha sem forçar o tendão"
+          ],
+          alerts: [
+            "Estalo alto atrás do tornozelo com perda de força no pé",
+            "Inchaço acentuado e dificuldade para andar",
+            "Dor extrema ao toque leve"
+          ]
+        },
+        aquiles_dir: {
+          name: "Tendão de Aquiles / Calcanhar Direito",
+          view: "back",
+          causes: [
+            "Tendinite de Aquiles",
+            "Bursite retrocalcânea",
+            "Sobrecarga em treinos ou caminhadas longas",
+            "Atrito com contraforte do sapato"
+          ],
+          relief: [
+            "Pausar corridas e saltos",
+            "Aplicar gelo envolvido em pano por 15 minutos",
+            "Preferir calçados confortáveis e acolchoados atrás",
+            "Evitar andar descalço em piso duro"
+          ],
+          alerts: [
+            "Sensação de 'chute' ou estalo atrás do tornozelo",
+            "Incapacidade de ficar na ponta do pé",
+            "Edema intenso e hematoma"
+          ]
+        },
+        sola_pe_esq: {
+          name: "Sola do Pé / Arco Plantar Esquerdo",
+          view: "back",
+          causes: [
+            "Fascite plantar (dor clássica nos primeiros passos da manhã)",
+            "Esporão de calcâneo",
+            "Pé plano ou cavo sem suporte adequado",
+            "Longos períodos em pé em superfície dura"
+          ],
+          relief: [
+            "Rolar uma garrafinha de água congelada sob o pé por 10 min",
+            "Evitar andar descalço em pisos frios e rígidos",
+            "Usar tênis ou chinelos com bom amortecimento",
+            "Alongar a fáscia plantar e a panturrilha antes de levantar"
+          ],
+          alerts: [
+            "Dor incapacitante que impede apoiar o pé",
+            "Dormência ou formigamento intenso",
+            "Feridas ou lesões na sola (especialmente em diabéticos)"
+          ]
+        },
+        sola_pe_dir: {
+          name: "Sola do Pé / Arco Plantar Direito",
+          view: "back",
+          causes: [
+            "Fascite plantar",
+            "Sobrecarga mecânica ou calçados desgastados",
+            "Esporão de calcâneo",
+            "Fadiga plantar"
+          ],
+          relief: [
+            "Massagem com garrafa gelada ou bolinha macia na sola",
+            "Usar palmilhas confortáveis e evitar salto zero duro",
+            "Alongamento suave dos dedos para trás",
+            "Descansar os pés elevados ao fim do dia"
+          ],
+          alerts: [
+            "Dor aguda após salto ou queda",
+            "Alteração de cor, temperatura ou sensibilidade",
+            "Ferida persistente ou sinal de infecção"
+          ]
+        }
+      };
+
+      /* ============================================================
+         ESTADO E CHAVES DO LOCALSTORAGE
+         ============================================================ */
+      const STORAGE_THEME = "mapa_anatomico_theme";
+      const STORAGE_HISTORY = "mapa_anatomico_history";
+
+      let currentView = "front";
+      let selectedRegionId = null;
+      let selectedIntensity = "moderate"; // mild | moderate | severe
+      let history = [];
+
+      /* ============================================================
+         ELEMENTOS DO DOM
+         ============================================================ */
+      const svgFront = document.getElementById("svgFront");
+      const svgBack = document.getElementById("svgBack");
+      const btnFront = document.getElementById("btnFront");
+      const btnBack = document.getElementById("btnBack");
+      const mapViewTitle = document.getElementById("mapViewTitle");
+      const sideLabels = document.getElementById("sideLabels");
+      const themeToggle = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+      const searchInput = document.getElementById("searchInput");
+      const searchResults = document.getElementById("searchResults");
+      const detailContainer = document.getElementById("detailContainer");
+      const historyList = document.getElementById("historyList");
+      const btnClear = document.getElementById("btnClear");
+      const btnClearHistory = document.getElementById("btnClearHistory");
+      const tooltip = document.getElementById("tooltip");
+
+      /* ============================================================
+         TEMA CLARO / ESCURO
+         ============================================================ */
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          themeIcon.textContent = "☀️";
+          themeLabel.textContent = "Claro";
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+          themeIcon.textContent = "🌙";
+          themeLabel.textContent = "Escuro";
+        }
+        try {
+          localStorage.setItem(STORAGE_THEME, theme);
+        } catch (e) {}
+      }
+
+      const savedTheme = (() => {
+        try {
+          return localStorage.getItem(STORAGE_THEME) || "light";
+        } catch (e) {
+          return "light";
+        }
+      })();
+      applyTheme(savedTheme);
+
+      themeToggle.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        applyTheme(isDark ? "light" : "dark");
+      });
+
+      /* ============================================================
+         ALTERNAR VISTA FRONTAL / TRASEIRA
+         ============================================================ */
+      function switchView(view) {
+        currentView = view;
+        if (view === "front") {
+          svgFront.classList.remove("hidden");
+          svgBack.classList.add("hidden");
+          btnFront.classList.add("active");
+          btnBack.classList.remove("active");
+          mapViewTitle.textContent = "Vista Frontal (Anterior)";
+          sideLabels.innerHTML = "<span>Direita (paciente)</span><span>Esquerda (paciente)</span>";
+        } else {
+          svgFront.classList.add("hidden");
+          svgBack.classList.remove("hidden");
+          btnFront.classList.remove("active");
+          btnBack.classList.add("active");
+          mapViewTitle.textContent = "Vista Traseira (Posterior)";
+          sideLabels.innerHTML = "<span>Esquerda (paciente)</span><span>Direita (paciente)</span>";
+        }
+      }
+
+      btnFront.addEventListener("click", () => switchView("front"));
+      btnBack.addEventListener("click", () => switchView("back"));
+
+      /* ============================================================
+         HISTÓRICO (LOCALSTORAGE)
+         ============================================================ */
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_HISTORY);
+          history = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          history = [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history));
+        } catch (e) {}
+      }
+
+      function intensityLabel(level) {
+        if (level === "mild") return "Leve";
+        if (level === "severe") return "Intensa";
+        return "Moderada";
+      }
+
+      function addToHistory(regionId, intensity) {
+        const data = REGIONS[regionId];
+        if (!data) return;
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        const dateStr = now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+
+        // Remove duplicata imediata da mesma região no topo para atualizar intensidade/hora
+        history = history.filter((item) => item.id !== regionId);
+        history.unshift({
+          id: regionId,
+          name: data.name,
+          view: data.view,
+          intensity: intensity,
+          time: `${dateStr} às ${timeStr}`
+        });
+
+        if (history.length > 15) history = history.slice(0, 15);
+        saveHistory();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        if (!history.length) {
+          historyList.innerHTML = '<p class="history-empty">As regiões que você selecionar aparecerão salvas aqui.</p>';
+          return;
+        }
+
+        historyList.innerHTML = history
+          .map(
+            (item) => `
+            <div class="history-item" data-id="${item.id}" data-intensity="${item.intensity}">
+              <div class="history-info">
+                <span class="history-name">${item.name}</span>
+                <span class="history-time">${item.view === "front" ? "Frontal" : "Traseira"} • ${item.time}</span>
+              </div>
+              <span class="pill ${item.intensity}">${intensityLabel(item.intensity)}</span>
+            </div>
+          `
+          )
+          .join("");
+
+        historyList.querySelectorAll(".history-item").forEach((el) => {
+          el.addEventListener("click", () => {
+            const id = el.getAttribute("data-id");
+            const intensity = el.getAttribute("data-intensity") || "moderate";
+            selectRegion(id, intensity, false);
+          });
+        });
+      }
+
+      btnClearHistory.addEventListener("click", () => {
+        history = [];
+        saveHistory();
+        renderHistory();
+      });
+
+      /* ============================================================
+         SELEÇÃO E RENDERIZAÇÃO DE DETALHES
+         ============================================================ */
+      function clearHighlight() {
+        document.querySelectorAll(".hotspot").forEach((el) => {
+          el.classList.remove("selected", "mild", "moderate", "severe");
+        });
+      }
+
+      function applyHighlight(regionId, intensity) {
+        clearHighlight();
+        const target = document.querySelector(`.hotspot[data-region="${regionId}"]`);
+        if (target) {
+          target.classList.add("selected", intensity);
+        }
+      }
+
+      function renderDetails(regionId) {
+        const data = REGIONS[regionId];
+        if (!data) return;
+
+        const viewName = data.view === "front" ? "Vista Frontal (Anterior)" : "Vista Traseira (Posterior)";
+
+        detailContainer.innerHTML = `
+          <div class="region-header">
+            <div>
+              <h3 class="region-title">${data.name}</h3>
+              <span class="region-meta">${viewName}</span>
+            </div>
+          </div>
+
+          <div class="intensity-box">
+            <span class="intensity-label">Registrar intensidade da dor nesta região:</span>
+            <div class="intensity-buttons">
+              <button type="button" class="int-btn mild ${selectedIntensity === "mild" ? "active" : ""}" data-level="mild">Leve</button>
+              <button type="button" class="int-btn moderate ${selectedIntensity === "moderate" ? "active" : ""}" data-level="moderate">Moderada</button>
+              <button type="button" class="int-btn severe ${selectedIntensity === "severe" ? "active" : ""}" data-level="severe">Intensa</button>
+            </div>
+          </div>
+
+          <div class="info-section">
+            <h4>Possíveis Causas Comuns</h4>
+            <ul class="info-list">
+              ${data.causes.map((c) => `<li>${c}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="info-section">
+            <h4>Alívio e Cuidados Gerais</h4>
+            <ul class="info-list">
+              ${data.relief.map((r) => `<li>${r}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="alert-box">
+            <h4>Sinais de Alerta — Procure Médico</h4>
+            <ul>
+              ${data.alerts.map((a) => `<li>${a}</li>`).join("")}
+            </ul>
+          </div>
+
+          <p class="disclaimer">
+            <strong>Aviso médico:</strong> As informações apresentadas têm caráter estritamente informativo e educativo. Elas não substituem consulta, exame físico ou diagnóstico de um médico ou profissional de saúde habilitado.
+          </p>
+        `;
+
+        detailContainer.querySelectorAll(".int-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedIntensity = btn.getAttribute("data-level");
+            applyHighlight(regionId, selectedIntensity);
+            addToHistory(regionId, selectedIntensity);
+            renderDetails(regionId);
+          });
+        });
+      }
+
+      function selectRegion(regionId, intensity = selectedIntensity, recordHistory = true) {
+        const data = REGIONS[regionId];
+        if (!data) return;
+
+        selectedRegionId = regionId;
+        selectedIntensity = intensity;
+
+        if (currentView !== data.view) {
+          switchView(data.view);
+        }
+
+        applyHighlight(regionId, selectedIntensity);
+        renderDetails(regionId);
+
+        if (recordHistory) {
+          addToHistory(regionId, selectedIntensity);
+        }
+      }
+
+      btnClear.addEventListener("click", () => {
+        selectedRegionId = null;
+        clearHighlight();
+        detailContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">🩺</div>
+            <h3>Nenhuma região selecionada</h3>
+            <p>
+              Clique diretamente sobre qualquer parte do corpo humano ao lado (ou use a barra de busca acima) para consultar possíveis causas, cuidados de alívio e sinais de alerta.
+            </p>
+          </div>
+        `;
+      });
+
+      /* ============================================================
+         EVENTOS DOS HOTSPOTS (CLIQUE E TOOLTIP)
+         ============================================================ */
+      document.querySelectorAll(".hotspot").forEach((el) => {
+        const regionId = el.getAttribute("data-region");
+        const data = REGIONS[regionId];
+
+        el.addEventListener("click", () => {
+          selectRegion(regionId, selectedIntensity, true);
+        });
+
+        el.addEventListener("mouseenter", (e) => {
+          if (!data) return;
+          tooltip.textContent = data.name;
+          tooltip.classList.add("visible");
+          tooltip.style.left = `${e.clientX}px`;
+          tooltip.style.top = `${e.clientY}px`;
+        });
+
+        el.addEventListener("mousemove", (e) => {
+          tooltip.style.left = `${e.clientX}px`;
+          tooltip.style.top = `${e.clientY}px`;
+        });
+
+        el.addEventListener("mouseleave", () => {
+          tooltip.classList.remove("visible");
+        });
+      });
+
+      /* ============================================================
+         BARRA DE BUSCA RÁPIDA
+         ============================================================ */
+      const allEntries = Object.entries(REGIONS).map(([id, data]) => ({
+        id,
+        name: data.name,
+        view: data.view,
+        norm: data.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      }));
+
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value
+          .trim()
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+
+        if (!q) {
+          searchResults.classList.remove("open");
+          searchResults.innerHTML = "";
+          return;
+        }
+
+        const matches = allEntries.filter((item) => item.norm.includes(q)).slice(0, 12);
+
+        if (!matches.length) {
+          searchResults.innerHTML = '<div class="search-item" style="cursor:default;color:var(--text-muted);">Nenhuma região encontrada.</div>';
+        } else {
+          searchResults.innerHTML = matches
+            .map(
+              (m) => `
+              <div class="search-item" data-id="${m.id}">
+                <span>${m.name}</span>
+                <span class="search-badge">${m.view === "front" ? "Frontal" : "Traseira"}</span>
+              </div>
+            `
+            )
+            .join("");
+
+          searchResults.querySelectorAll(".search-item[data-id]").forEach((el) => {
+            el.addEventListener("click", () => {
+              const id = el.getAttribute("data-id");
+              selectRegion(id, selectedIntensity, true);
+              searchResults.classList.remove("open");
+              searchInput.value = "";
+            });
+          });
+        }
+
+        searchResults.classList.add("open");
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-wrap")) {
+          searchResults.classList.remove("open");
+        }
+      });
+
+      /* ============================================================
+         INICIALIZAÇÃO
+         ============================================================ */
+      loadHistory();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
